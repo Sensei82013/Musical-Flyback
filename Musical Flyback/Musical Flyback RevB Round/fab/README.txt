@@ -1,4 +1,4 @@
-Musical Flyback RevB (round, 90 mm): JLCPCB order files, made 2026-12-18 by KiCad/projects/Musical Flyback/scripts/fab_round.py
+Musical Flyback RevB (round, 90 mm): JLCPCB order files, made 2026-12-19 by KiCad/projects/Musical Flyback/scripts/fab_round.py
 
 1. Gerbers + drill : MusicalFlyback-RevB-gerbers.zip   (upload first, at cart.jlcpcb.com/quote)
 2. BOM             : MusicalFlyback-RevB-BOM.csv

@@ -1,0 +1,26 @@
+# Local tooling and caches
+.claude/
+__pycache__/
+*.pyc
+*.lck
+*-backups/
+fp-info-cache
+_autosave-*
+~*
+.DS_Store
+Thumbs.db
+.env
+*.env
+*.kicad_prl
+
+# KiCad scratch copies and pre-change backups (git keeps the history from here on)
+_*/
+*.before-*
+
+# Raw vendor library downloads (the parts actually used are in each board's Components/)
+ECAD folders/
+
+# Local renders next to the board; the current ones are in docs/images/
+Musical Flyback/Musical Flyback RevB Round/Musical Flyback RevB Round-*.png
+*.bak
+*-bak

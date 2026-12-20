@@ -1,0 +1,37 @@
+* models.lib -- approximate models for the Musical Flyback sim (from datasheet headline numbers, NOT vendor models)
+* IRFP260N: 200 V, Rds(on) 40 mohm, Vth 2-4 V, Ciss ~4 nF, Crss ~160 pF, Qg ~234 nC max
+.model IRFP260N VDMOS(nchan Vto=3.8 Kp=20 Rd=20m Rs=10m Rg=1.2 Cgs=3.9n Cgdmax=2.5n Cgdmin=0.15n A=0.6
++ Cjo=2.2n Is=2n Rb=5m N=1.1 Tt=150n)
+* IRF9540N: -100 V, Rds(on) 117 mohm, Vth -2..-4 V, Ciss ~1.3 nF, Crss ~240 pF, gfs ~5 S
+.model IRF9540N VDMOS(pchan Vto=-3.2 Kp=6 Rd=60m Rs=30m Rg=3 Cgs=1.1n Cgdmax=1n Cgdmin=0.12n A=0.5
++ Cjo=0.9n Is=1n Rb=10m N=1.1 Tt=100n)
+.model US1M D(Is=1e-9 N=1.8 Rs=0.08 Cjo=15p Tt=50n Bv=1000)
+.model B5819 D(Is=3e-6 N=1.05 Rs=0.03 Cjo=110p Bv=40)
+.model D1N4148 D(Is=2.5n N=1.75 Rs=0.6 Cjo=2p Tt=4n Bv=100)
+.model BZT52C15 D(Is=1e-12 N=1.2 Rs=1 Bv=15 Ibv=5m Cjo=40p)
+.model SMAJ26A D(Is=1e-11 N=1.3 Rs=0.5 Bv=28.9 Ibv=1m Cjo=1n)
+* TL072 as a rail-limited buffer stage: out swings to ~1.5 V of each rail, ~3 MHz GBW, ~13 V/us
+.subckt TL072BUF inp inn out vcc vee
+B1 x 0 V = max(min(2e5*(V(inp)-V(inn)), V(vcc)-1.5), V(vee)+1.5)
+R1 x y 1k
+C1 y 0 10p
+B2 out 0 V = V(y)
+.ends
+* LM393 comparator, open collector: sinks to ~0.2 V when IN- > IN+
+.subckt LM393 inp inn out gnd
+B1 out gnd I = (V(inn) > V(inp)) ? (V(out,gnd)/50) : 0
+.ends
+* TL072 single-pole model: A0 2e5, GBW ~3 MHz, slew ~13 V/us, 2nd pole ~10 MHz, out swings to 1.5 V of each rail,
+* ~25 mA output limit, 50 ohm output. Inputs ideal (no CM-range check: keep inputs >= 4 V above V- by design).
+.subckt TL072 inp inn out vcc vee
+Bg 0 x I = 0.69m*tanh((V(inp)-V(inn))*1.45)
+Rx x mid 200Meg
+Cx x mid 53p
+Bmid mid 0 V = (V(vcc)+V(vee))/2
+Bcl x 0 I = (V(x) > V(vcc)-1.4 ? (V(x)-V(vcc)+1.4)*10m : 0) + (V(x) < V(vee)+1.4 ? (V(x)-V(vee)-1.4)*10m : 0)
+B2 y 0 V = V(x)
+R2 y z 16
+C2 z 0 1n
+Bo o 0 V = V(z)
+Ro o out 50
+.ends

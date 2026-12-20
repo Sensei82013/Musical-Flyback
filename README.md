@@ -1,0 +1,154 @@
+# Musical Flyback
+
+A plasma arc speaker. A flyback transformer makes an arc of up to 25 kV, and the audio changes how strong that arc is. The arc heats and cools the air around it at audio rate, and that is the sound: no cone, no magnet.
+
+![Round RevB board](docs/images/render-iso.png)
+
+| | |
+|---|---|
+| Board | Ø90 mm, 2 layers, SMD where practical, made for JLCPCB assembly |
+| Input | 24 V DC barrel jack, 3.5 mm audio jack |
+| Carrier | About 46 kHz, adjustable 34 to 66 kHz (SG3525) |
+| Power stage | IR2104 + 2 × IRFP260N half-bridge, series DC-blocking capacitor |
+| Audio path | Closed-loop amplitude modulation of the bridge supply (TL072 + IRF9540N) |
+| Noise gate | LM393 comparator stops the carrier when no music is playing |
+| Transformer | HV-Experimental / Resonexus AC flyback: 2400-turn secondary, 40-turn primary, 25 kV AC, 300 W |
+| Stereo | Two identical boards, one per channel, with a carrier sync header |
+
+> **Danger: high voltage.** The transformer output can kill, start fires and destroy nearby electronics. An open arc also makes ozone, nitrogen oxides and UV light. Keep the secondary well away from the board, use a safety spark gap, ventilate, and never work on it while it is powered.
+
+## Status
+
+**Design complete and ready to order. Not built or bench-tested yet.** (2026-12-19)
+
+- KiCad checks on the round board: ERC 0 errors, DRC 0 errors, 0 unconnected, schematic and board match.
+- The circuit has only been simulated, and with **assumed** transformer values. See [Simulation](#simulation).
+
+## How it works
+
+```mermaid
+flowchart LR
+    JACK["3.5 mm audio"] --> VOL["VR2 volume"] --> AMP["TL072<br/>gain + error amp"] --> Q3["Q3 IRF9540N<br/>series modulator"]
+    DC["24 V DC"] --> Q3 -->|"24Vbus: 12 V idle,<br/>follows the audio"| HB["Q1 / Q2<br/>half-bridge"]
+    Q3 -.->|feedback| AMP
+    DC --> BUCK["LM2596 buck<br/>15 V"]
+    OSC["SG3525<br/>46 kHz carrier"] --> DRV["IR2104<br/>gate driver"] --> HB
+    AMP --> GATE["LM393<br/>noise gate"] -->|shutdown| OSC
+    HB --> XFMR["Flyback<br/>transformer"] --> ARC(("Plasma arc"))
+```
+
+There are two separate paths:
+
+- **Frequency** is fixed. The SG3525 sets the carrier and never sees the audio. Driving the transformer at audio frequencies would saturate its core, and the carrier is above hearing so it can't be heard.
+- **Amplitude** carries the music. Q3 sits between the 24 V input and the half-bridge and moves the bridge's supply voltage with the audio. More voltage makes a hotter arc.
+
+Plasma arcs are weak in the bass, so the plan is to pair them with a subwoofer.
+
+## Schematic
+
+Full sheet: [PDF](docs/schematic.pdf) or [image](docs/images/schematic-full.png).
+
+### Power: 24 V in, 15 V for the control circuits
+
+![Power schematic](docs/images/schematic-power.png)
+
+An LM2596 buck makes about 14.8 V. D5 clamps spikes on the input. The two 1000 µF capacitors sit **before** the modulator; after it, they would filter out the audio.
+
+### Carrier oscillator
+
+![Oscillator schematic](docs/images/schematic-oscillator.png)
+
+Only output A of the SG3525 is used, and it runs at **half** the oscillator frequency. So R16 is 10 kΩ, and the bridge reaches 46 kHz with VR3 near 4.7 kΩ. The calculation written on the sheet, which ends at 27 kΩ, is older and leaves out that factor of two.
+
+### Half-bridge
+
+![Half-bridge schematic](docs/images/schematic-half-bridge.png)
+
+The IR2104 drives Q1 and Q2 with a bootstrapped high side. Each FET has an RC snubber. C24, in series with the primary, keeps DC out of the transformer; it is drawn at the bottom left of the full sheet.
+
+### Audio modulator
+
+![Modulator schematic](docs/images/schematic-modulator.png)
+
+Half of the TL072 amplifies the audio 11 times. The other half compares it with the actual bridge voltage and drives Q3 until they match. An earlier open-loop version left Q3 fully on, so almost no audio reached the arc. Simulation caught that before any boards were made.
+
+### Noise gate
+
+![Noise gate schematic](docs/images/schematic-noise-gate.png)
+
+When the audio level falls below the threshold set by VR1, the comparator shuts the SG3525 down and the arc goes out between songs.
+
+## Board
+
+| Top | Bottom |
+|---|---|
+| ![Top render](docs/images/render-top.png) | ![Bottom render](docs/images/render-bottom.png) |
+| ![Top copper](docs/images/copper-top.png) | ![Bottom copper](docs/images/copper-bottom.png) |
+
+- **Heatsink:** Q1, Q2 and Q3 lie flat on the bottom, tabs down, on an aluminium disk the same size as the board. **All three tabs are live**, so each needs an insulating pad and shoulder washer.
+- **Copper:** power runs on wide planes on top, and the bottom is one ground plane with a few short jumpers. Planes stay 2 mm from the edge.
+- **Spacing:** IPC-2221 voltage spacing is written into the board's design rules.
+- **Test points:** 18 scope loops, TP1 to TP18.
+
+### Jumpers and adjustments
+
+| Part | Use |
+|---|---|
+| VR1 | Noise gate threshold |
+| VR2 | Volume |
+| VR3 | Carrier frequency: tune for the strongest arc |
+| JP1 | Channel select: bridge **L** or **R**, or all three pads for mono |
+| J7 | Carrier sync between two boards: master pin 1 to slave pin 2, pin 3 to pin 3 (ground) |
+
+## Simulation
+
+Run in ngspice. Plots, scripts and all results are in [simulation](simulation/RESULTS.md).
+
+![Modulator with the switching bridge](simulation/fix_am.png)
+
+| Check | Result |
+|---|---|
+| Bridge supply at idle | 12.1 V |
+| Full chain, 0.5 V peak at the audio jack, full volume | Supply swings 6.6 to 17.6 V, 0.2 % distortion |
+| Q3 heat | About 9 W, into the heatsink |
+| Gate drive | No overlap between Q1 and Q2, about 340 ns dead time |
+
+The transformer maker doesn't publish inductance, so these runs assume 5 µH leakage and 50 µH magnetising. Measuring the real 40-turn primary comes first.
+
+## Ordering
+
+Everything JLCPCB needs is in [fab](Musical%20Flyback/Musical%20Flyback%20RevB%20Round/fab):
+
+| File | What it is |
+|---|---|
+| [MusicalFlyback-RevB-gerbers.zip](Musical%20Flyback/Musical%20Flyback%20RevB%20Round/fab/MusicalFlyback-RevB-gerbers.zip) | Gerbers and drill files |
+| [MusicalFlyback-RevB-BOM.csv](Musical%20Flyback/Musical%20Flyback%20RevB%20Round/fab/MusicalFlyback-RevB-BOM.csv) | 95 parts on 43 lines, each with an LCSC number |
+| [MusicalFlyback-RevB-CPL.csv](Musical%20Flyback/Musical%20Flyback%20RevB%20Round/fab/MusicalFlyback-RevB-CPL.csv) | Placement, in JLCPCB's own rotations |
+| [README.txt](Musical%20Flyback/Musical%20Flyback%20RevB%20Round/fab/README.txt) | Order settings and what to check in the preview |
+
+**Not fitted by JLCPCB:** Q1 and Q2 (IRFP260N), Q3 (IRF9540N) and J2 (Same Sky SJ3-35053A) are soldered by hand. Each board also needs a KF2EDGK-7.62-2P plug for the transformer.
+
+## First power-up
+
+1. Scope U5 pin 11 and set VR3 for about 46 kHz.
+2. Check the IR2104 outputs and the switch node at low bus voltage, **before** connecting the transformer.
+3. With no audio, TP3 should sit at about 12 V and then follow a test tone smoothly.
+4. Check that Q3 and the heatsink stay at a comfortable temperature at idle.
+5. Find the VR1 setting where the noise gate opens.
+6. Measure the transformer's 40-turn primary with an LCR meter.
+7. With the transformer and a spark gap connected, tune VR3 for the strongest arc, starting just below 46 kHz. An arc lowers the transformer's resonance.
+
+## Repository layout
+
+| Path | Contents |
+|---|---|
+| [Musical Flyback RevB Round](Musical%20Flyback/Musical%20Flyback%20RevB%20Round) | **The current board.** Open `Musical Flyback RevB.kicad_pro` in KiCad 9 |
+| [Musical Flyback RevB](Musical%20Flyback/Musical%20Flyback%20RevB) | Earlier rectangular board. Keep it: the round board uses its part libraries |
+| [Musical Flyback RevA](Musical%20Flyback/Musical%20Flyback%20RevA) | First attempt, superseded. Known wiring mistakes, don't build |
+| [simulation](simulation) | ngspice scripts, models, plots and results |
+| [docs](docs) | Schematic PDF and the images on this page |
+| [AGENTS.md](AGENTS.md) | Full engineering record: every decision, issue, fix and open check |
+
+## Background
+
+Started from the [Easy Flyback I](https://franzolielectronics.com/easy-flyback-i/) design by Franzoli Electronics and Marko Bakula's [half-bridge flyback driver](https://markobakula.wordpress.com/about/half-bridge-flyback-driver/).

@@ -6,7 +6,7 @@ A plasma arc speaker. A flyback transformer makes an arc of up to 25 kV, and the
 
 | | |
 |---|---|
-| Board | Ø90 mm, 2 layers, SMD where practical, made for JLCPCB assembly |
+| Board | Ø95 mm, 2 layers, SMD where practical, made for JLCPCB assembly |
 | Input | 24 V DC barrel jack, 3.5 mm audio jack |
 | Carrier | About 46 kHz, adjustable 34 to 66 kHz (SG3525) |
 | Power stage | IR2104 + 2 × IRFP260N half-bridge, series DC-blocking capacitor |

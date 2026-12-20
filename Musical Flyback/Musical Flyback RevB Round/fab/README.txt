@@ -1,11 +1,11 @@
-Musical Flyback RevB (round, 90 mm): JLCPCB order files, made 2026-12-19 by KiCad/projects/Musical Flyback/scripts/fab_round.py
+Musical Flyback RevB (round, 95 mm): JLCPCB order files, made 2026-12-19 by KiCad/projects/Musical Flyback/scripts/fab_round.py
 
 1. Gerbers + drill : MusicalFlyback-RevB-gerbers.zip   (upload first, at cart.jlcpcb.com/quote)
 2. BOM             : MusicalFlyback-RevB-BOM.csv
 3. Placement (CPL) : MusicalFlyback-RevB-CPL.csv
 
 PCB OPTIONS
-  2 layers, 90 x 90 mm, FR-4, 1.6 mm, 1 oz copper, min via hole 0.3 mm, vias tented
+  2 layers, 95 x 95 mm, FR-4, 1.6 mm, 1 oz copper, min via hole 0.3 mm, vias tented
   Quantity 5 (JLC minimum). Colour: your choice (green is the default).
   Surface finish: lead-free HASL. Mark on PCB: "Remove mark" (or specify a place).
 ASSEMBLY OPTIONS

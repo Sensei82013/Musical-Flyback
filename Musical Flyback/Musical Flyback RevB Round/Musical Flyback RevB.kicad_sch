@@ -18489,7 +18489,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_THT:C_Rect_L18.0mm_W11.0mm_P15.00mm_FKS3_FKP3"
+		(property "Footprint" "TowerConnectors:C_Film_Dipped_L17.8mm_W8.0mm_P15.00mm"
 			(at 46.69 224.79 0)
 			(effects
 				(font

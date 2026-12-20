@@ -2782,7 +2782,7 @@
 					(justify left bottom)
 				)
 			)
-			(property "Footprint" "Package_TO_SOT_THT:TO-247-3_Horizontal_TabUp"
+			(property "Footprint" "TowerConnectors:TO-247-3_Horizontal_TabUp_ShortPads"
 				(at 0 0 0)
 				(effects
 					(font
@@ -10775,7 +10775,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_TO_SOT_THT:TO-247-3_Horizontal_TabUp"
+		(property "Footprint" "TowerConnectors:TO-247-3_Horizontal_TabUp_ShortPads"
 			(at 96.52 172.72 0)
 			(effects
 				(font
@@ -13513,7 +13513,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_TO_SOT_THT:TO-247-3_Horizontal_TabUp"
+		(property "Footprint" "TowerConnectors:TO-247-3_Horizontal_TabUp_ShortPads"
 			(at 96.52 135.89 0)
 			(effects
 				(font

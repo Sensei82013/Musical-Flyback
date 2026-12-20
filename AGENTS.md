@@ -50,6 +50,7 @@ Musical Flyback/                      <- git repo root (GitHub: Sensei82013/Musi
 ├── AGENTS.md / CLAUDE.md / README.md this file / pointer to it / public-facing overview
 ├── docs/                             schematic.pdf + images/ used by README.md (schematic blocks, renders, copper)
 ├── simulation/                       copy of Projects/KiCad/projects/Musical Flyback/sim/ (the original lives there)
+├── web-synth/                        browser synth for the AKAI MPK mini + serial logger (moved from the Claude-Music-Keyboard repo, 2026-12-20)
 ├── ECAD folders/                     downloaded symbols/footprints/STEP (git-ignored)
 └── Musical Flyback/
     ├── Musical Flyback RevA/         first schematic/PCB attempt (superseded)

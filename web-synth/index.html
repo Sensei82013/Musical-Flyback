@@ -1,0 +1,1660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AKAI MPKmini Web Synth</title>
+<style>
+/* ─── Variables ────────────────────────────────── */
+:root {
+  --bg:        #0c0c18;
+  --panel:     #13132a;
+  --card:      #1a1a35;
+  --border:    #2a2a50;
+  --accent:    #e94560;
+  --accent2:   #7c3aed;
+  --cyan:      #22d3ee;
+  --green:     #4ade80;
+  --text:      #e2e8f0;
+  --muted:     #64748b;
+  --white-key: #f0ede6;
+  --black-key: #1e1e2e;
+  --key-w:     44px;
+  --key-bw:    27px;
+  --key-h:     130px;
+  --key-bh:    82px;
+}
+
+/* ─── Reset ────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Courier New', Consolas, monospace;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden;
+  user-select: none;
+}
+
+/* ─── Start Overlay ────────────────────────────── */
+#overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.92);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  z-index: 999;
+  backdrop-filter: blur(4px);
+}
+#overlay h1 {
+  font-size: 2.4em;
+  letter-spacing: 4px;
+  color: var(--accent);
+  text-shadow: 0 0 20px rgba(233,69,96,0.5);
+}
+#overlay h1 span { color: var(--text); }
+#overlay p {
+  color: var(--muted);
+  font-size: 0.85em;
+  text-align: center;
+  line-height: 1.7;
+  max-width: 380px;
+}
+#start-btn {
+  padding: 14px 44px;
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  font-family: inherit;
+  font-size: 1.1em;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  cursor: pointer;
+  border-radius: 4px;
+  transition: background 0.2s, box-shadow 0.2s;
+  box-shadow: 0 0 20px rgba(233,69,96,0.3);
+}
+#start-btn:hover { background: #c73652; box-shadow: 0 0 30px rgba(233,69,96,0.5); }
+
+/* ─── Header ───────────────────────────────────── */
+#header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 20px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--accent);
+  flex-shrink: 0;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+#logo {
+  font-size: 1.3em;
+  font-weight: bold;
+  letter-spacing: 3px;
+  color: var(--accent);
+}
+#logo span { color: var(--text); }
+
+#midi-badge {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.75em;
+  color: var(--muted);
+}
+.dot {
+  width: 9px; height: 9px;
+  border-radius: 50%;
+  background: #444;
+  transition: background 0.2s, box-shadow 0.2s;
+  flex-shrink: 0;
+}
+.dot.ok  { background: var(--green); box-shadow: 0 0 6px var(--green); }
+.dot.err { background: var(--accent); box-shadow: 0 0 6px var(--accent); }
+.dot.blink { background: var(--cyan); box-shadow: 0 0 8px var(--cyan); }
+
+#preset-bar {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.preset-btn, .bank-btn, .oct-btn {
+  padding: 5px 13px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 0.72em;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  cursor: pointer;
+  border-radius: 3px;
+  transition: all 0.15s;
+}
+.preset-btn:hover, .bank-btn:hover, .oct-btn:hover {
+  border-color: var(--accent);
+  color: var(--text);
+}
+.preset-btn.on { background: var(--accent);  border-color: var(--accent);  color: #fff; box-shadow: 0 0 10px rgba(233,69,96,0.35); }
+.bank-btn.on   { background: var(--accent2); border-color: var(--accent2); color: #fff; }
+
+/* ─── Main Layout ──────────────────────────────── */
+#main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 14px;
+  gap: 12px;
+  min-height: 0;
+}
+
+/* ─── Upper Row: Pads + Knobs ──────────────────── */
+#upper-row {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 14px;
+}
+.panel-label {
+  font-size: 0.62em;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 10px;
+}
+
+/* ─── Pads ─────────────────────────────────────── */
+#pads-panel { flex-shrink: 0; }
+#pads-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 76px);
+  grid-template-rows: repeat(2, 68px);
+  gap: 7px;
+}
+.pad {
+  background: var(--card);
+  border: 2px solid var(--border);
+  border-radius: 5px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  position: relative;
+  transition: transform 0.04s, box-shadow 0.04s, background 0.04s;
+  overflow: hidden;
+}
+.pad::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--pad-color, var(--accent));
+  opacity: 0;
+  transition: opacity 0.04s;
+}
+.pad:hover::before  { opacity: 0.12; }
+.pad.hit::before    { opacity: 0.75; }
+.pad.hit { transform: scale(0.95); box-shadow: 0 0 14px var(--pad-color, var(--accent)); }
+.pad-num  { font-size: 0.58em; color: var(--muted); position: absolute; top: 4px; left: 6px; z-index: 1; }
+.pad-name { font-size: 0.68em; color: var(--text); z-index: 1; font-weight: bold; }
+.pad-cc   { font-size: 0.55em; color: var(--muted); z-index: 1; }
+.pad-vel  { font-size: 0.5em; color: var(--muted); position: absolute; bottom: 3px; z-index: 1; }
+
+/* Velocity bar */
+.pad-vbar {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 3px;
+  background: var(--pad-color, var(--accent));
+  transform-origin: left;
+  transform: scaleX(0);
+  transition: transform 0.05s, opacity 0.3s;
+  opacity: 0;
+}
+.pad.hit .pad-vbar { transform: scaleX(1); opacity: 1; }
+
+#pad-bank-row {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+/* ─── Knobs ─────────────────────────────────────── */
+#knobs-panel { flex: 1; min-width: 340px; }
+#knobs-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px 6px;
+}
+.knob-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+.knob-canvas {
+  cursor: ns-resize;
+  touch-action: none;
+  display: block;
+}
+.knob-label { font-size: 0.58em; color: var(--muted); letter-spacing: 1.5px; text-transform: uppercase; }
+.knob-val   { font-size: 0.65em; color: var(--accent); font-weight: bold; }
+.knob-cc    { font-size: 0.52em; color: #444; }
+
+/* ─── Info Bar ─────────────────────────────────── */
+#info-bar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 10px 16px;
+  flex-wrap: wrap;
+}
+#note-name {
+  font-size: 2.2em;
+  font-weight: bold;
+  color: var(--accent);
+  min-width: 58px;
+  text-shadow: 0 0 14px rgba(233,69,96,0.4);
+}
+#vel-bar-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  flex-shrink: 0;
+}
+#vel-bar-wrap span { font-size: 0.6em; color: var(--muted); }
+#vel-bar {
+  width: 80px; height: 8px;
+  background: var(--border);
+  border-radius: 4px;
+  overflow: hidden;
+}
+#vel-fill {
+  height: 100%;
+  background: var(--accent);
+  width: 0%;
+  border-radius: 4px;
+  transition: width 0.05s;
+}
+canvas#viz {
+  width: 220px; height: 44px;
+  background: #0a0a18;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  flex-shrink: 0;
+}
+#midi-log {
+  font-size: 0.68em;
+  color: var(--muted);
+  flex: 1;
+  min-width: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#preset-info {
+  font-size: 0.7em;
+  color: var(--accent2);
+  min-width: 80px;
+  text-align: right;
+}
+
+/* ─── Keyboard Section ─────────────────────────── */
+#keys-panel {}
+#keys-outer {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-bottom: 4px;
+}
+/* Thin scrollbar */
+#keys-outer::-webkit-scrollbar { height: 4px; }
+#keys-outer::-webkit-scrollbar-track { background: var(--bg); }
+#keys-outer::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+#keyboard {
+  position: relative;
+  display: flex;
+  height: var(--key-h);
+  width: max-content;
+}
+.wk {
+  width: var(--key-w);
+  height: var(--key-h);
+  background: var(--white-key);
+  border: 1px solid #bbb;
+  border-bottom-left-radius: 4px;
+  border-bottom-right-radius: 4px;
+  cursor: pointer;
+  flex-shrink: 0;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  padding-bottom: 7px;
+  transition: background 0.04s;
+}
+.wk:hover { background: #e2ddd5; }
+.wk.on    { background: var(--accent); box-shadow: 0 0 12px rgba(233,69,96,0.5); }
+.wk.on .kl { color: rgba(255,255,255,0.8); }
+.kl { font-size: 0.56em; color: #aaa; pointer-events: none; }
+.bk {
+  width: var(--key-bw);
+  height: var(--key-bh);
+  background: var(--black-key);
+  border: 1px solid #000;
+  border-bottom-left-radius: 3px;
+  border-bottom-right-radius: 3px;
+  position: absolute;
+  top: 0;
+  z-index: 2;
+  cursor: pointer;
+  transition: background 0.04s;
+}
+.bk:hover { background: #333; }
+.bk.on    { background: var(--accent); box-shadow: 0 0 10px rgba(233,69,96,0.6); }
+
+#keys-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 9px;
+  flex-wrap: wrap;
+}
+#oct-disp {
+  font-size: 0.8em;
+  color: var(--accent);
+  min-width: 62px;
+  text-align: center;
+}
+.kb-hint {
+  font-size: 0.62em;
+  color: #333;
+  margin-left: 8px;
+}
+.kb-hint b { color: #555; }
+
+/* ─── Learn mode ──────────────────────────────── */
+.unmapped { color: #555 !important; }
+
+#learn-btn.on {
+  background: #f59e0b;
+  border-color: #f59e0b;
+  color: #000;
+  box-shadow: 0 0 10px rgba(245,158,11,0.5);
+  animation: learn-pulse-btn 1s ease-in-out infinite;
+}
+@keyframes learn-pulse-btn {
+  0%,100% { box-shadow: 0 0 8px rgba(245,158,11,0.4); }
+  50%      { box-shadow: 0 0 18px rgba(245,158,11,0.9); }
+}
+
+.pad.learn-pulse {
+  border-color: #f59e0b !important;
+  animation: pad-learn 0.6s ease-in-out infinite;
+}
+@keyframes pad-learn {
+  0%,100% { box-shadow: none; }
+  50%      { box-shadow: 0 0 16px #f59e0b; }
+}
+
+/* ─── Responsive ───────────────────────────────── */
+@media (max-width: 700px) {
+  #upper-row { flex-direction: column; }
+  #knobs-panel { min-width: unset; }
+  #pads-grid { grid-template-columns: repeat(4, 70px); }
+}
+</style>
+</head>
+<body>
+
+<!-- ══════════ OVERLAY ══════════ -->
+<div id="overlay">
+  <h1>AKAI <span>MPKmini</span> WEB SYNTH</h1>
+  <button id="start-btn">Start</button>
+  <p>
+    Connect your AKAI MPKmini via USB first.<br>
+    Your browser will request MIDI device access.<br>
+    <span style="color:#444">Chrome / Edge recommended &bull; Works with or without MIDI</span>
+  </p>
+</div>
+
+<!-- ══════════ HEADER ══════════ -->
+<div id="header">
+  <div id="logo">AKAI <span>MPKmini</span> WEB</div>
+
+  <div id="midi-badge">
+    <div class="dot" id="mdot"></div>
+    <span id="mlbl">No MIDI</span>
+  </div>
+
+  <div id="preset-bar">
+    <span style="font-size:0.65em;color:#444;margin-right:2px">SOUND:</span>
+    <button class="preset-btn on" data-p="acid">ACID</button>
+    <button class="preset-btn"    data-p="pluck">PLUCK</button>
+    <button class="preset-btn"    data-p="pad">PAD</button>
+    <button class="preset-btn"    data-p="lead">LEAD</button>
+    <button class="preset-btn"    data-p="bell">BELL</button>
+    <button class="preset-btn"    data-p="fm">FM</button>
+  </div>
+</div>
+
+<!-- ══════════ MAIN ══════════ -->
+<div id="main">
+
+  <!-- Upper: Pads + Knobs -->
+  <div id="upper-row">
+
+    <!-- PADS -->
+    <div class="panel" id="pads-panel">
+      <div class="panel-label">Drum Pads</div>
+      <div id="pads-grid"><!-- JS --></div>
+      <div id="pad-bank-row">
+        <button class="bank-btn on" data-bank="A">Bank A — Drums</button>
+        <button class="bank-btn"    data-bank="B">Bank B — Perc</button>
+        <button class="bank-btn" id="learn-btn">Learn</button>
+        <button class="bank-btn" id="reset-map-btn" title="Clear all pad note assignments">Reset</button>
+      </div>
+    </div>
+
+    <!-- KNOBS -->
+    <div class="panel" id="knobs-panel">
+      <div class="panel-label">Knobs — drag up/down or scroll</div>
+      <div id="knobs-grid"><!-- JS --></div>
+    </div>
+
+  </div>
+
+  <!-- Info Bar -->
+  <div class="panel" id="info-bar">
+    <div id="note-name">--</div>
+    <div id="vel-bar-wrap">
+      <span>VEL</span>
+      <div id="vel-bar"><div id="vel-fill"></div></div>
+    </div>
+    <canvas id="viz" width="220" height="44"></canvas>
+    <div id="midi-log">Waiting for MIDI…</div>
+    <div id="lat-display" style="font-size:0.62em;color:#444;white-space:nowrap;min-width:90px"></div>
+    <div id="preset-info">ACID</div>
+  </div>
+
+  <!-- MIDI Spy strip -->
+  <div class="panel" id="spy-bar" style="padding:7px 14px;font-size:0.65em;color:#444;letter-spacing:1px;">
+    <span style="color:#333;margin-right:8px">MIDI IN →</span><span id="midi-spy">no messages yet</span>
+  </div>
+
+  <!-- Keyboard -->
+  <div class="panel" id="keys-panel">
+    <div class="panel-label">Keys — click, touch, or use QWERTY: <span style="color:#555">A W S E D F T G Y H U J K O L P ;</span></div>
+    <div id="keys-outer">
+      <div id="keyboard"><!-- JS --></div>
+    </div>
+    <div id="keys-controls">
+      <button class="oct-btn" id="oct-dn">OCT −</button>
+      <div id="oct-disp">OCT 3</div>
+      <button class="oct-btn" id="oct-up">OCT +</button>
+      <span class="kb-hint"><b>A–;</b> = white keys &nbsp; <b>W E T Y U O P</b> = black keys</span>
+    </div>
+  </div>
+
+</div><!-- /main -->
+
+<script>
+'use strict';
+/* ════════════════════════════════════════════════════
+   STATE
+════════════════════════════════════════════════════ */
+let audioCtx, masterGain, compressor, reverbBus, reverbGain,
+    delayBus, delayFB, delayWet, analyser;
+
+let midiIn = null;
+let preset  = 'acid';
+let octShift = 0;                  // −2 .. +2 semitone octaves
+const BASE_NOTE = 48;              // C3
+
+const activeNotes = new Map();     // midiNote → audio nodes
+
+// Knob parameters (live values)
+const P = {
+  cutoff:   2000,   // Hz   100–18000
+  reso:     2,      //      0.5–20
+  reverb:   0.18,   // mix  0–1
+  delay:    0.10,   // mix  0–1
+  attack:   0.01,   // s
+  release:  0.38,   // s
+  detune:   0,      // cents −50..+50
+  volume:   0.72,   // 0–1
+};
+
+// Knob definitions
+const KNOBS = [
+  { id:'k1', lbl:'CUTOFF',  cc:1,  p:'cutoff',  lo:100,   hi:18000, def:2000,  fmt: v => v<1000 ? Math.round(v)+'Hz' : (v/1000).toFixed(1)+'kHz' },
+  { id:'k2', lbl:'RESON',   cc:7,  p:'reso',    lo:0.5,   hi:20,    def:2,     fmt: v => v.toFixed(1) },
+  { id:'k3', lbl:'REVERB',  cc:10, p:'reverb',  lo:0,     hi:1,     def:0.18,  fmt: v => pct(v) },
+  { id:'k4', lbl:'DELAY',   cc:91, p:'delay',   lo:0,     hi:1,     def:0.10,  fmt: v => pct(v) },
+  { id:'k5', lbl:'ATTACK',  cc:93, p:'attack',  lo:0.001, hi:2,     def:0.01,  fmt: v => ms(v) },
+  { id:'k6', lbl:'RELEASE', cc:14, p:'release', lo:0.05,  hi:4,     def:0.38,  fmt: v => ms(v) },
+  { id:'k7', lbl:'DETUNE',  cc:15, p:'detune',  lo:-50,   hi:50,    def:0,     fmt: v => (v>=0?'+':'')+Math.round(v)+'¢' },
+  { id:'k8', lbl:'VOLUME',  cc:16, p:'volume',  lo:0,     hi:1,     def:0.72,  fmt: v => pct(v) },
+];
+const ccMap = {};
+KNOBS.forEach(k => { ccMap[k.cc] = k; });
+
+// Knob UI state
+const KS = {}; // id → { norm, canvas }
+let drag = null; // { id, startY, startNorm }
+
+// Pad sound definitions (no note numbers here — those live in padNoteMap below)
+const PAD_DEF = {
+  A: [
+    { name:'KICK',  color:'#e94560', sound:'kick'  },
+    { name:'SNARE', color:'#a855f7', sound:'snare' },
+    { name:'C.HAT', color:'#06b6d4', sound:'chat'  },
+    { name:'O.HAT', color:'#22c55e', sound:'ohat'  },
+    { name:'CLAP',  color:'#f59e0b', sound:'clap'  },
+    { name:'TOM H', color:'#ef4444', sound:'tomh'  },
+    { name:'TOM L', color:'#10b981', sound:'toml'  },
+    { name:'CRASH', color:'#f97316', sound:'crash' },
+  ],
+  B: [
+    { name:'PERC 1', color:'#e94560', sound:'p0' },
+    { name:'PERC 2', color:'#a855f7', sound:'p1' },
+    { name:'PERC 3', color:'#06b6d4', sound:'p2' },
+    { name:'PERC 4', color:'#22c55e', sound:'p3' },
+    { name:'PERC 5', color:'#f59e0b', sound:'p4' },
+    { name:'PERC 6', color:'#ef4444', sound:'p5' },
+    { name:'PERC 7', color:'#10b981', sound:'p6' },
+    { name:'PERC 8', color:'#f97316', sound:'p7' },
+  ],
+};
+let activeBank = 'A';
+
+// ── Configurable note map (persisted in localStorage) ──────────────────────
+// Default is blank (--) until the user runs MIDI Learn.
+// Each entry is a MIDI note number, or null if not yet learned.
+const EMPTY_MAP = { A: Array(8).fill(null), B: Array(8).fill(null) };
+function loadNoteMap() {
+  try { const s = localStorage.getItem('mpk_pad_map'); if (s) return JSON.parse(s); } catch {}
+  return null;
+}
+function saveNoteMap() {
+  try { localStorage.setItem('mpk_pad_map', JSON.stringify(padNoteMap)); } catch {}
+}
+let padNoteMap = loadNoteMap() || JSON.parse(JSON.stringify(EMPTY_MAP));
+
+// Build reverse lookup: note number → { bank, slot }
+function buildRevMap() {
+  const m = {};
+  ['A','B'].forEach(bk => {
+    padNoteMap[bk].forEach((n, slot) => { if (n !== null) m[n] = { bank: bk, slot }; });
+  });
+  return m;
+}
+let revPadMap = buildRevMap();
+
+// ── MIDI Learn state ────────────────────────────────────────────────────────
+let learnMode   = false;   // learn mode toggle
+let learnTarget = null;    // { bank, slot } waiting for a hardware press
+
+function startLearnSlot(bank, slot) {
+  learnTarget = { bank, slot };
+  buildPads(); // re-render to show which slot is active
+  log(`Press pad ${slot+1} on your MPKmini now…`);
+}
+
+function commitLearn(note) {
+  if (!learnTarget) return;
+  padNoteMap[learnTarget.bank][learnTarget.slot] = note;
+  saveNoteMap();
+  revPadMap = buildRevMap();
+  const { bank, slot } = learnTarget;
+  learnTarget = null;
+  buildPads();
+  log(`Bank ${bank} pad ${slot+1} → note ${note} (${noteName(note)}) saved`);
+}
+
+function resetPadMap() {
+  padNoteMap = JSON.parse(JSON.stringify(EMPTY_MAP));
+  saveNoteMap();
+  revPadMap = buildRevMap();
+  learnTarget = null;
+  buildPads();
+  log('Pad map cleared — use LEARN to re-map');
+}
+
+// ── MIDI spy ring buffer (last 6 messages) ──────────────────────────────────
+const midiSpy = [];
+function spyPush(msg) {
+  midiSpy.unshift(msg);
+  if (midiSpy.length > 6) midiSpy.pop();
+  const el = document.getElementById('midi-spy');
+  if (el) el.textContent = midiSpy.join('  ·  ');
+}
+
+// Computer keyboard mapping (QWERTY piano)
+const QWERTY = {
+  'a':0,'w':1,'s':2,'e':3,'d':4,'f':5,'t':6,
+  'g':7,'y':8,'h':9,'u':10,'j':11,'k':12,
+  'o':13,'l':14,'p':15,';':16
+};
+const heldQwerty = new Set();
+
+const NOTE_NAMES = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+
+/* ════════════════════════════════════════════════════
+   HELPERS
+════════════════════════════════════════════════════ */
+const pct = v => Math.round(v*100)+'%';
+const ms  = v => v < 1 ? Math.round(v*1000)+'ms' : v.toFixed(2)+'s';
+const freq = n => 440 * Math.pow(2, (n-69)/12);
+const noteName = n => NOTE_NAMES[n%12] + (Math.floor(n/12)-1);
+
+/* ════════════════════════════════════════════════════
+   AUDIO INIT
+════════════════════════════════════════════════════ */
+// Schedule this many seconds ahead of currentTime.
+// Small enough to feel instant; large enough to never be "late" for the render thread.
+const SCHED_AHEAD = 0.003; // 3 ms
+
+function schedNow() {
+  return audioCtx.currentTime + SCHED_AHEAD;
+}
+
+function initAudio() {
+  audioCtx = new (window.AudioContext || window.webkitAudioContext)({
+    latencyHint: 'interactive',   // smallest feasible output buffer
+  });
+
+  // Master gain
+  masterGain = audioCtx.createGain();
+  masterGain.gain.value = P.volume;
+
+  // Limiter/compressor
+  compressor = audioCtx.createDynamicsCompressor();
+  compressor.threshold.value = -14;
+  compressor.knee.value      = 5;
+  compressor.ratio.value     = 6;
+  compressor.attack.value    = 0.002;
+  compressor.release.value   = 0.1;
+
+  // Reverb (algorithmic impulse)
+  reverbBus  = buildReverb(2.4, 2.2);
+  reverbGain = audioCtx.createGain();
+  reverbGain.gain.value = P.reverb;
+  reverbBus.connect(reverbGain);
+  reverbGain.connect(compressor);
+
+  // Delay
+  delayBus = audioCtx.createDelay(1.0);
+  delayBus.delayTime.value = 0.375;
+  delayFB  = audioCtx.createGain();
+  delayFB.gain.value = 0.32;
+  delayWet = audioCtx.createGain();
+  delayWet.gain.value = P.delay;
+  delayBus.connect(delayFB);
+  delayFB.connect(delayBus);
+  delayBus.connect(delayWet);
+  delayWet.connect(compressor);
+
+  // Show measured latency (available after a short warm-up)
+  setTimeout(() => {
+    const base = Math.round((audioCtx.baseLatency   || 0) * 1000);
+    const out  = Math.round((audioCtx.outputLatency || 0) * 1000);
+    const el   = document.getElementById('lat-display');
+    if (el) el.textContent = `base ${base}ms · out ${out}ms`;
+  }, 500);
+
+  // Analyser for waveform
+  analyser = audioCtx.createAnalyser();
+  analyser.fftSize = 512;
+
+  // Chain
+  masterGain.connect(compressor);
+  compressor.connect(analyser);
+  analyser.connect(audioCtx.destination);
+
+  // ── Keep-alive: prevent AudioContext from auto-suspending ──────────────
+  // Chrome suspends the context after ~30s of silence, causing 50–500ms
+  // WASAPI reconnect delay on the next note. A silent oscillator keeps the
+  // audio render thread warm so there is zero gap when pads are hit.
+  (function keepAlive() {
+    const osc = audioCtx.createOscillator();
+    const g   = audioCtx.createGain();
+    g.gain.value = 0;            // completely inaudible
+    osc.connect(g);
+    g.connect(audioCtx.destination);
+    osc.start();                 // runs forever — intentional
+  })();
+
+  drawWave();
+}
+
+function buildReverb(dur, decay) {
+  const sr  = audioCtx.sampleRate;
+  const len = Math.ceil(sr * dur);
+  const buf = audioCtx.createBuffer(2, len, sr);
+  for (let c = 0; c < 2; c++) {
+    const d = buf.getChannelData(c);
+    for (let i = 0; i < len; i++) {
+      const t = i / len;
+      d[i] = (Math.random()*2-1) * Math.pow(1-t, decay);
+    }
+  }
+  const node = audioCtx.createConvolver();
+  node.buffer = buf;
+  return node;
+}
+
+/* ════════════════════════════════════════════════════
+   SYNTH PRESETS
+════════════════════════════════════════════════════ */
+function noteOn(midi, vel = 100) {
+  if (!audioCtx) return;
+  noteOff(midi);                       // re-trigger safe
+  const f  = freq(midi);
+  const v  = (vel / 127) * 0.72;
+  const fn = { acid, pluck, pad, lead, bell, fm }[preset];
+  if (fn) fn(midi, f, v);
+  litKey(midi, true);
+  showNote(midi, vel);
+}
+
+function noteOff(midi) {
+  const n = activeNotes.get(midi);
+  if (!n) return;
+  const now = audioCtx.currentTime;
+  const rel = P.release;
+  if (n.env) {
+    n.env.gain.cancelScheduledValues(now);
+    n.env.gain.setValueAtTime(n.env.gain.value, now);
+    n.env.gain.linearRampToValueAtTime(0, now + rel);
+  }
+  n.oscs?.forEach(o => { try { o.stop(now + rel + 0.05); } catch{} });
+  activeNotes.delete(midi);
+  litKey(midi, false);
+}
+
+// ── ACID ────────────────────────────────────────
+function acid(midi, f, v) {
+  const now = schedNow();
+  const osc = mkOsc('sawtooth', f);
+  const flt = mkFilter('lowpass', P.cutoff * 0.25, P.reso);
+  const env = mkGain(0);
+
+  // Amp envelope
+  env.gain.linearRampToValueAtTime(v, now + P.attack);
+
+  // Filter envelope
+  flt.frequency.setValueAtTime(P.cutoff * 0.25, now);
+  flt.frequency.linearRampToValueAtTime(P.cutoff, now + 0.1);
+  flt.frequency.exponentialRampToValueAtTime(P.cutoff * 0.45, now + 0.45);
+
+  osc.detune.value = P.detune;
+  chain(osc, flt, env, masterGain);
+  sendFx(env);
+  osc.start(now);
+  activeNotes.set(midi, { oscs:[osc], env, flt });
+}
+
+// ── PLUCK ───────────────────────────────────────
+function pluck(midi, f, v) {
+  const now = schedNow();
+  const o1  = mkOsc('triangle', f);
+  const o2  = mkOsc('sine', f * 2.003);
+  const g2  = mkGain(0.28);
+  const flt = mkFilter('bandpass', f * 3.5, 1.2);
+  const env = mkGain(0);
+
+  o1.detune.value = P.detune;
+  o2.detune.value = P.detune;
+
+  env.gain.setValueAtTime(0, now);
+  env.gain.linearRampToValueAtTime(v, now + 0.002);
+  env.gain.exponentialRampToValueAtTime(v * 0.25, now + 0.06);
+  env.gain.exponentialRampToValueAtTime(0.0001, now + Math.max(P.release, 0.1) * 1.2);
+
+  o2.connect(g2); g2.connect(flt);
+  chain(o1, flt, env, masterGain);
+  o1.connect(flt);
+  env.connect(reverbBus);
+  [o1,o2].forEach(o => { o.start(now); o.stop(now+3); });
+  activeNotes.set(midi, { oscs:[o1,o2], env });
+}
+
+// ── PAD ─────────────────────────────────────────
+function pad(midi, f, v) {
+  const now  = schedNow();
+  const det  = [-14, -7, 0, 5, 12, 19];
+  const types= ['sawtooth','sawtooth','sine','sawtooth','sine','triangle'];
+  const mix  = mkGain(0.18);
+  const flt  = mkFilter('lowpass', P.cutoff, P.reso * 0.6);
+  const env  = mkGain(0);
+  const att  = Math.max(P.attack, 0.28);
+
+  env.gain.setValueAtTime(0, now);
+  env.gain.linearRampToValueAtTime(v, now + att);
+
+  const oscs = det.map((d, i) => {
+    const o = mkOsc(types[i], f);
+    o.detune.value = d + P.detune;
+    o.connect(mix);
+    o.start(now);
+    return o;
+  });
+
+  mix.connect(flt);
+  flt.connect(env);
+  env.connect(masterGain);
+  env.connect(reverbBus);
+  activeNotes.set(midi, { oscs, env, flt });
+}
+
+// ── LEAD ────────────────────────────────────────
+function lead(midi, f, v) {
+  const now = schedNow();
+  const o1  = mkOsc('square', f);
+  const o2  = mkOsc('sine', f * 0.5);
+  const g2  = mkGain(0.22);
+  const flt = mkFilter('lowpass', P.cutoff, P.reso);
+  const ws  = mkWaveshaper(28);
+  const env = mkGain(0);
+
+  o1.detune.value = P.detune;
+  o2.detune.value = P.detune;
+
+  env.gain.setValueAtTime(0, now);
+  env.gain.linearRampToValueAtTime(v * 0.55, now + P.attack);
+
+  o2.connect(g2); g2.connect(flt);
+  chain(o1, flt, ws, env, masterGain);
+  o1.connect(flt);
+  env.connect(delayBus);
+  [o1,o2].forEach(o => o.start(now));
+  activeNotes.set(midi, { oscs:[o1,o2], env, flt });
+}
+
+// ── BELL ────────────────────────────────────────
+function bell(midi, f, v) {
+  const now = schedNow();
+  const car = mkOsc('sine', f);
+  const mod = mkOsc('sine', f * 3.51);
+  const mG  = mkGain(f * 5.5);
+  const env = mkGain(0);
+
+  mG.gain.setValueAtTime(f*5.5, now);
+  mG.gain.exponentialRampToValueAtTime(f*0.05, now + 1.8);
+
+  env.gain.setValueAtTime(0, now);
+  env.gain.linearRampToValueAtTime(v, now + 0.002);
+  env.gain.exponentialRampToValueAtTime(v*0.35, now + 0.08);
+  env.gain.exponentialRampToValueAtTime(0.0001, now + 2.8 + P.release);
+
+  mod.connect(mG); mG.connect(car.frequency);
+  car.connect(env);
+  env.connect(masterGain);
+  env.connect(reverbBus);
+  [car,mod].forEach(o => { o.start(now); o.stop(now+5); });
+  activeNotes.set(midi, { oscs:[car,mod], env });
+}
+
+// ── FM ──────────────────────────────────────────
+function fm(midi, f, v) {
+  const now   = schedNow();
+  const ratio = 1.5 + (P.cutoff / 18000) * 5; // cutoff knob morphs FM ratio!
+  const car   = mkOsc('sine', f);
+  const mod   = mkOsc('sine', f * ratio);
+  const mod2  = mkOsc('sine', f * ratio * 2.01);
+  const mG    = mkGain(f * (P.reso / 2));
+  const mG2   = mkGain(f * (P.reso / 6));
+  const env   = mkGain(0);
+
+  mG.gain.setValueAtTime(f * (P.reso/2), now);
+  mG.gain.exponentialRampToValueAtTime(0.1, now + P.release * 0.8);
+  mG2.gain.setValueAtTime(f * (P.reso/6), now);
+  mG2.gain.exponentialRampToValueAtTime(0.01, now + P.release * 0.4);
+
+  env.gain.setValueAtTime(0, now);
+  env.gain.linearRampToValueAtTime(v, now + P.attack);
+
+  mod.connect(mG);   mG.connect(car.frequency);
+  mod2.connect(mG2); mG2.connect(car.frequency);
+  car.connect(env);
+  env.connect(masterGain);
+  env.connect(reverbBus);
+  env.connect(delayBus);
+  [car,mod,mod2].forEach(o => o.start(now));
+  activeNotes.set(midi, { oscs:[car,mod,mod2], env });
+}
+
+/* ════════════════════════════════════════════════════
+   DRUM SOUNDS
+════════════════════════════════════════════════════ */
+function triggerPad(note, vel=100) {
+  // ── MIDI Learn: capture this note for the selected slot ──
+  if (learnTarget) {
+    commitLearn(note);
+    return;
+  }
+
+  // ── Look up bank + slot from the reverse map ─────────────
+  const entry = revPadMap[note];
+  if (!entry) {
+    spyPush(`?N${note}`);
+    log(`Note ${note} (${noteName(note)}) not mapped — run LEARN`);
+    return;
+  }
+
+  const { bank, slot } = entry;
+  const def = PAD_DEF[bank][slot];
+  const v   = vel / 127;
+
+  flashPad(bank, slot, vel);
+  showNote(note, vel, true);
+  playDrumSound(def.sound, v, slot);
+}
+
+function playDrumSound(sound, v, slot) {
+  const percFreqs = [200, 260, 320, 400, 500, 640, 800, 1100];
+  switch (sound) {
+    case 'kick':  dKick(v);           break;
+    case 'snare': dSnare(v);          break;
+    case 'chat':  dHat(v, false);     break;
+    case 'ohat':  dHat(v, true);      break;
+    case 'clap':  dClap(v);           break;
+    case 'tomh':  dTom(v, 290);       break;
+    case 'toml':  dTom(v, 140);       break;
+    case 'crash': dCrash(v);          break;
+    default:      dTone(v, percFreqs[slot % 8] || 300);
+  }
+}
+
+function dKick(v) {
+  const now = schedNow();
+  const o   = mkOsc('sine', 180);
+  o.frequency.exponentialRampToValueAtTime(38, now + 0.13);
+  const g = mkGain(v);
+  g.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
+
+  // Click transient
+  const nb = noise(0.018);
+  const ng = mkGain(v*0.7);
+  const nf = mkFilter('bandpass', 200, 1);
+  ng.gain.exponentialRampToValueAtTime(0.001, now + 0.025);
+
+  chain(o, g, compressor);
+  chain(nb, nf, ng, compressor);
+  o.start(now); o.stop(now+0.5);
+  nb.start(now); nb.stop(now+0.04);
+}
+
+function dSnare(v) {
+  const now = schedNow();
+  const o   = mkOsc('triangle', 220);
+  o.frequency.exponentialRampToValueAtTime(65, now + 0.09);
+  const og = mkGain(v*0.6);
+  og.gain.exponentialRampToValueAtTime(0.001, now+0.14);
+
+  const nb = noise(0.25);
+  const nf = mkFilter('bandpass', 3800, 0.6);
+  const ng = mkGain(v*0.75);
+  ng.gain.exponentialRampToValueAtTime(0.001, now+0.22);
+
+  chain(o, og, masterGain);
+  chain(nb, nf, ng, masterGain);
+  o.start(now); o.stop(now+0.3);
+  nb.start(now); nb.stop(now+0.3);
+}
+
+function dHat(v, open) {
+  const now  = schedNow();
+  const dec  = open ? 0.46 : 0.055;
+  const fq   = [531,587,645,703,793,880];
+  const mix  = mkGain(0.08);
+  const hpf  = mkFilter('highpass', 7800, 1);
+  const eg   = mkGain(v*0.45);
+  eg.gain.exponentialRampToValueAtTime(0.001, now + dec);
+
+  fq.forEach(f => {
+    const o = mkOsc('square', f);
+    o.start(now); o.stop(now + dec + 0.05);
+    o.connect(mix);
+  });
+  chain(mix, hpf, eg, masterGain);
+}
+
+function dClap(v) {
+  const now = schedNow();
+  [0, 0.009, 0.018, 0.028].forEach((t, i) => {
+    const nb = noise(0.06);
+    const nf = mkFilter('bandpass', 1800, 0.4);
+    const ng = mkGain(v * 0.65);
+    const dec = i === 3 ? 0.14 : 0.035;
+    ng.gain.setValueAtTime(v*0.65, now+t);
+    ng.gain.exponentialRampToValueAtTime(0.001, now+t+dec);
+    chain(nb, nf, ng, masterGain);
+    nb.start(now+t); nb.stop(now+t+dec+0.01);
+  });
+}
+
+function dTom(v, startF) {
+  const now = schedNow();
+  const o   = mkOsc('sine', startF);
+  o.frequency.exponentialRampToValueAtTime(startF*0.28, now+0.22);
+  const g   = mkGain(v*0.8);
+  g.gain.exponentialRampToValueAtTime(0.001, now+0.28);
+  chain(o, g, masterGain);
+  o.start(now); o.stop(now+0.4);
+}
+
+function dCrash(v) {
+  const now = schedNow();
+  const nb  = noise(1.4);
+  const hpf = mkFilter('highpass', 4500, 1);
+  const g   = mkGain(v*0.45);
+  g.gain.exponentialRampToValueAtTime(0.001, now+1.1);
+  chain(nb, hpf, g, masterGain);
+  nb.connect(reverbBus);
+  nb.start(now); nb.stop(now+1.5);
+}
+
+function dTone(v, f) {
+  const now = schedNow();
+  const o   = mkOsc('sine', f);
+  o.frequency.exponentialRampToValueAtTime(f*0.5, now+0.08);
+  const g   = mkGain(v*0.6);
+  g.gain.exponentialRampToValueAtTime(0.001, now+0.18);
+  chain(o, g, masterGain);
+  o.start(now); o.stop(now+0.3);
+}
+
+/* ════════════════════════════════════════════════════
+   AUDIO HELPERS
+════════════════════════════════════════════════════ */
+function mkOsc(type, hz) {
+  const o = audioCtx.createOscillator();
+  o.type = type;
+  o.frequency.setValueAtTime(hz, audioCtx.currentTime);
+  return o;
+}
+function mkGain(v) {
+  const g = audioCtx.createGain();
+  g.gain.setValueAtTime(v, audioCtx.currentTime);
+  return g;
+}
+function mkFilter(type, f, q=1) {
+  const b = audioCtx.createBiquadFilter();
+  b.type = type;
+  b.frequency.setValueAtTime(f, audioCtx.currentTime);
+  b.Q.setValueAtTime(q, audioCtx.currentTime);
+  return b;
+}
+function mkWaveshaper(amount) {
+  const n = 256, c = new Float32Array(n);
+  for (let i=0; i<n; i++) {
+    const x = (i*2)/n - 1;
+    c[i] = ((Math.PI + amount) * x) / (Math.PI + amount * Math.abs(x));
+  }
+  const w = audioCtx.createWaveShaper();
+  w.curve = c;
+  w.oversample = '2x';
+  return w;
+}
+function noise(dur) {
+  const sr  = audioCtx.sampleRate;
+  const len = Math.ceil(sr * dur);
+  const buf = audioCtx.createBuffer(1, len, sr);
+  const d   = buf.getChannelData(0);
+  for (let i=0; i<len; i++) d[i] = Math.random()*2-1;
+  const src = audioCtx.createBufferSource();
+  src.buffer = buf;
+  return src;
+}
+function chain(...nodes) {
+  for (let i=0; i<nodes.length-1; i++) nodes[i].connect(nodes[i+1]);
+}
+function sendFx(node) {
+  node.connect(reverbBus);
+  node.connect(delayBus);
+}
+
+/* ════════════════════════════════════════════════════
+   APPLY PARAM CHANGES
+════════════════════════════════════════════════════ */
+function applyParam(key, val) {
+  if (!audioCtx) return;
+  const t = audioCtx.currentTime;
+  switch(key) {
+    case 'reverb':  reverbGain.gain.setTargetAtTime(val, t, 0.05); break;
+    case 'delay':   delayWet.gain.setTargetAtTime(val, t, 0.05);   break;
+    case 'volume':  masterGain.gain.setTargetAtTime(val, t, 0.05); break;
+    case 'cutoff':
+    case 'reso':
+      activeNotes.forEach(n => {
+        if (!n.flt) return;
+        if (key === 'cutoff') n.flt.frequency.setTargetAtTime(val, t, 0.03);
+        else                  n.flt.Q.setTargetAtTime(val, t, 0.03);
+      });
+      break;
+    case 'detune':
+      activeNotes.forEach(n => {
+        n.oscs?.forEach(o => { if (o.detune) o.detune.setTargetAtTime(val, t, 0.02); });
+      });
+      break;
+  }
+}
+
+/* ════════════════════════════════════════════════════
+   MIDI
+════════════════════════════════════════════════════ */
+async function initMIDI() {
+  if (!navigator.requestMIDIAccess) {
+    setMIDI('err', 'MIDI not supported'); return;
+  }
+  try {
+    const access = await navigator.requestMIDIAccess({ sysex: false });
+    midiIn = access;
+    setMIDI('ok', 'MIDI Ready');
+
+    function bindInputs() {
+      access.inputs.forEach(inp => {
+        inp.onmidimessage = onMIDI;
+        setMIDI('ok', inp.name.substring(0,26));
+      });
+    }
+    bindInputs();
+    access.onstatechange = e => {
+      if (e.port.type === 'input') {
+        if (e.port.state === 'connected')   { e.port.onmidimessage = onMIDI; setMIDI('ok', e.port.name.substring(0,26)); }
+        if (e.port.state === 'disconnected') setMIDI('err', 'Disconnected');
+      }
+    };
+  } catch(e) {
+    setMIDI('err', 'MIDI denied'); log('MIDI error: ' + e.message);
+  }
+}
+
+function onMIDI(ev) {
+  if (!ev.data || ev.data.length < 2) return;
+  blinkDot();
+
+  // ── If context is suspended, resume first then re-dispatch ──────────────
+  // fire-and-forget resume (our old approach) races against scheduling:
+  // the note gets stamped against a frozen currentTime and lands in the
+  // "past" once WASAPI reconnects (~50–500 ms later on Windows).
+  // Instead: snapshot the bytes, wait for the Promise, then schedule.
+  if (audioCtx?.state !== 'running') {
+    const snap = Array.from(ev.data);
+    audioCtx.resume().then(() => dispatchMIDI(snap[0], snap[1], snap[2] ?? 0));
+    return;
+  }
+
+  dispatchMIDI(ev.data[0], ev.data[1], ev.data[2] ?? 0);
+}
+
+function dispatchMIDI(st, d1, d2) {
+  const type = st & 0xF0;
+  const ch   = st & 0x0F;
+
+  if (type === 0x90 || type === 0x80) spyPush(`ch${ch+1} N${d1} v${d2}`);
+  else if (type === 0xB0)             spyPush(`ch${ch+1} CC${d1}=${d2}`);
+
+  const isNoteOn  = type === 0x90 && d2 > 0;
+  const isNoteOff = type === 0x80 || (type === 0x90 && d2 === 0);
+  const inPadMap  = revPadMap[d1] !== undefined;
+
+  if (isNoteOn && (ch === 9 || inPadMap || learnTarget)) {
+    triggerPad(d1, d2);
+    return;
+  }
+  if (isNoteOn)       { noteOn(d1, d2); log(`${noteName(d1)} vel:${d2} ch${ch+1}`); }
+  else if (isNoteOff) { noteOff(d1); }
+  else if (type === 0xB0) { onCC(d1, d2); log(`CC${d1}: ${d2}`); }
+  else if (type === 0xE0) {
+    const bend = (((d2 << 7) | d1) - 8192) / 8192;
+    onPitchBend(bend);
+    log(`Bend: ${bend.toFixed(2)}`);
+  }
+}
+
+function onCC(cc, val) {
+  const k = ccMap[cc];
+  if (!k) return;
+  const norm   = val / 127;
+  const mapped = k.lo + (k.hi - k.lo) * norm;
+  P[k.p] = mapped;
+  applyParam(k.p, mapped);
+  setKnob(k.id, norm);
+}
+
+function onPitchBend(amount) {
+  const cents = amount * 200; // ±2 semitones
+  activeNotes.forEach(n => {
+    n.oscs?.forEach(o => {
+      if (o.detune) o.detune.setTargetAtTime(cents + P.detune, audioCtx.currentTime, 0.01);
+    });
+  });
+}
+
+/* ════════════════════════════════════════════════════
+   UI BUILDERS
+════════════════════════════════════════════════════ */
+function buildPads() {
+  const grid  = document.getElementById('pads-grid');
+  grid.innerHTML = '';
+  const defs  = PAD_DEF[activeBank];
+  const notes = padNoteMap[activeBank];
+  // Physical MPKmini: top row = slots 4-7, bottom row = slots 0-3
+  const order = [4,5,6,7, 0,1,2,3];
+
+  order.forEach(slot => {
+    const def  = defs[slot];
+    const note = notes[slot]; // null if not yet learned
+    const isTarget = learnTarget?.bank === activeBank && learnTarget?.slot === slot;
+
+    const el = document.createElement('div');
+    el.className = 'pad' + (isTarget ? ' learn-pulse' : '');
+    el.id = `pad-${activeBank}-${slot}`;
+    el.style.setProperty('--pad-color', def.color);
+
+    const noteLabel = note !== null ? `N${note}` : (learnMode ? '?' : '??');
+    el.innerHTML = `
+      <span class="pad-num">${slot+1}</span>
+      <span class="pad-name">${def.name}</span>
+      <span class="pad-cc ${note === null ? 'unmapped' : ''}">${noteLabel}</span>
+      <div class="pad-vbar" id="pvb-${activeBank}-${slot}"></div>
+    `;
+
+    el.addEventListener('pointerdown', e => {
+      e.preventDefault();
+      if (learnMode) {
+        startLearnSlot(activeBank, slot);
+      } else if (note !== null) {
+        triggerPad(note, 110);
+      }
+    });
+    grid.appendChild(el);
+  });
+}
+
+function buildKnobs() {
+  const grid = document.getElementById('knobs-grid');
+  grid.innerHTML = '';
+  KNOBS.forEach(k => {
+    const norm = (k.def - k.lo) / (k.hi - k.lo);
+    KS[k.id] = { norm, def: k };
+
+    const wrap = document.createElement('div');
+    wrap.className = 'knob-wrap';
+
+    const cv = document.createElement('canvas');
+    cv.className = 'knob-canvas';
+    cv.width = 58; cv.height = 58;
+    cv.id = 'kc-' + k.id;
+    KS[k.id].canvas = cv;
+
+    cv.addEventListener('pointerdown', e => {
+      drag = { id: k.id, startY: e.clientY, startNorm: KS[k.id].norm };
+      cv.setPointerCapture(e.pointerId);
+      e.preventDefault();
+    });
+    cv.addEventListener('wheel', e => {
+      e.preventDefault();
+      const delta = -e.deltaY / 600;
+      const nv = Math.max(0, Math.min(1, KS[k.id].norm + delta));
+      setKnob(k.id, nv);
+    }, { passive: false });
+
+    const lbl = document.createElement('div');
+    lbl.className = 'knob-label';
+    lbl.textContent = k.lbl;
+
+    const val = document.createElement('div');
+    val.className = 'knob-val';
+    val.id = 'kv-' + k.id;
+    val.textContent = k.fmt(k.def);
+
+    const cc = document.createElement('div');
+    cc.className = 'knob-cc';
+    cc.textContent = 'CC' + k.cc;
+
+    wrap.append(cv, lbl, val, cc);
+    grid.appendChild(wrap);
+    drawKnob(k.id, norm);
+  });
+}
+
+function setKnob(id, norm) {
+  const ks = KS[id];
+  if (!ks) return;
+  ks.norm = norm;
+  const mapped = ks.def.lo + (ks.def.hi - ks.def.lo) * norm;
+  P[ks.def.p] = mapped;
+  applyParam(ks.def.p, mapped);
+  drawKnob(id, norm);
+  const el = document.getElementById('kv-' + id);
+  if (el) el.textContent = ks.def.fmt(mapped);
+}
+
+function drawKnob(id, norm) {
+  const cv = document.getElementById('kc-' + id);
+  if (!cv) return;
+  const cx = cv.width/2, cy = cv.height/2, r = 20;
+  const ctx = cv.getContext('2d');
+  ctx.clearRect(0, 0, cv.width, cv.height);
+
+  const startA = 0.75 * Math.PI;
+  const sweepA = 1.5 * Math.PI;
+  const endA   = startA + norm * sweepA;
+
+  // Track
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, startA, startA + sweepA);
+  ctx.strokeStyle = '#1e1e3a';
+  ctx.lineWidth = 5;
+  ctx.stroke();
+
+  // Fill
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, startA, endA);
+  ctx.strokeStyle = '#e94560';
+  ctx.lineWidth = 5;
+  ctx.stroke();
+
+  // Glow dot at tip
+  const px = cx + r * Math.cos(endA);
+  const py = cy + r * Math.sin(endA);
+  ctx.beginPath();
+  ctx.arc(px, py, 3, 0, Math.PI*2);
+  ctx.fillStyle = '#ff8fa0';
+  ctx.fill();
+
+  // Center
+  ctx.beginPath();
+  ctx.arc(cx, cy, 5, 0, Math.PI*2);
+  ctx.fillStyle = '#2a2a50';
+  ctx.fill();
+
+  // Pointer
+  ctx.beginPath();
+  ctx.moveTo(cx, cy);
+  ctx.lineTo(px, py);
+  ctx.strokeStyle = 'rgba(255,255,255,0.35)';
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+}
+
+function buildKeyboard() {
+  const kb = document.getElementById('keyboard');
+  kb.innerHTML = '';
+  const start = BASE_NOTE + octShift * 12;
+  const keys  = [];
+  for (let i=0; i<25; i++) {
+    const n = start + i;
+    const s = n % 12;
+    keys.push({ n, black: [1,3,6,8,10].includes(s) });
+  }
+
+  const whites = keys.filter(k => !k.black);
+  const wPos   = {};
+  const WW     = 44;
+
+  // White keys
+  whites.forEach((k, wi) => {
+    wPos[k.n] = wi;
+    const el = document.createElement('div');
+    el.className = 'wk';
+    el.id = 'key-' + k.n;
+    const nm = noteName(k.n);
+    if (nm.startsWith('C')) el.innerHTML = `<span class="kl">${nm}</span>`;
+
+    el.addEventListener('pointerdown', e => { e.preventDefault(); noteOn(k.n, 100); el._on=true; });
+    el.addEventListener('pointerup',   () => { if (el._on) { noteOff(k.n); el._on=false; } });
+    el.addEventListener('pointerleave',() => { if (el._on) { noteOff(k.n); el._on=false; } });
+    kb.appendChild(el);
+  });
+
+  // Black keys (absolutely positioned)
+  keys.filter(k => k.black).forEach(k => {
+    const prevW = wPos[k.n - 1];
+    if (prevW === undefined) return;
+    const el = document.createElement('div');
+    el.className = 'bk';
+    el.id = 'key-' + k.n;
+    el.style.left = ((prevW + 1) * WW - 13) + 'px';
+
+    el.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); noteOn(k.n, 100); el._on=true; });
+    el.addEventListener('pointerup',   e => { e.stopPropagation(); if (el._on) { noteOff(k.n); el._on=false; } });
+    el.addEventListener('pointerleave',() => { if (el._on) { noteOff(k.n); el._on=false; } });
+    kb.appendChild(el);
+  });
+
+  document.getElementById('oct-disp').textContent = `OCT ${3 + octShift}`;
+}
+
+/* ════════════════════════════════════════════════════
+   VISUAL FEEDBACK
+════════════════════════════════════════════════════ */
+function litKey(midi, on) {
+  const el = document.getElementById('key-' + midi);
+  if (!el) return;
+  if (on) el.classList.add('on'); else el.classList.remove('on');
+}
+
+let noteTimer = null;
+function showNote(midi, vel, isDrum=false) {
+  const name = isDrum ? 'D'+midi : noteName(midi);
+  document.getElementById('note-name').textContent = name;
+  document.getElementById('vel-fill').style.width  = Math.round(vel/127*100) + '%';
+  if (noteTimer) clearTimeout(noteTimer);
+  noteTimer = setTimeout(() => {
+    document.getElementById('note-name').textContent = '--';
+    document.getElementById('vel-fill').style.width  = '0%';
+  }, 1800);
+}
+
+function flashPad(bank, slot, vel) {
+  const el = document.getElementById(`pad-${bank}-${slot}`);
+  const vb = document.getElementById(`pvb-${bank}-${slot}`);
+  if (!el) return;
+  if (vb) {
+    vb.style.transform = `scaleX(${vel/127})`;
+    vb.style.opacity = '1';
+  }
+  el.classList.add('hit');
+  setTimeout(() => {
+    el.classList.remove('hit');
+    if (vb) vb.style.opacity = '0';
+  }, 160);
+}
+
+/* ════════════════════════════════════════════════════
+   WAVEFORM VISUALIZER
+════════════════════════════════════════════════════ */
+let rafId;
+function drawWave() {
+  const cv  = document.getElementById('viz');
+  const ctx = cv.getContext('2d');
+  const buf = new Uint8Array(analyser.frequencyBinCount);
+
+  function frame() {
+    rafId = requestAnimationFrame(frame);
+    analyser.getByteTimeDomainData(buf);
+
+    ctx.fillStyle = '#0a0a18';
+    ctx.fillRect(0, 0, cv.width, cv.height);
+
+    ctx.strokeStyle = '#e94560';
+    ctx.lineWidth   = 1.5;
+    ctx.beginPath();
+    const sw = cv.width / buf.length;
+    let x = 0;
+    for (let i=0; i<buf.length; i++) {
+      const y = (buf[i]/128) * cv.height / 2;
+      i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+      x += sw;
+    }
+    ctx.stroke();
+
+    // Centre line
+    ctx.strokeStyle = 'rgba(255,255,255,0.04)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(0, cv.height/2); ctx.lineTo(cv.width, cv.height/2);
+    ctx.stroke();
+  }
+  frame();
+}
+
+/* ════════════════════════════════════════════════════
+   MIDI STATUS / LOG
+════════════════════════════════════════════════════ */
+function setMIDI(state, txt) {
+  const dot = document.getElementById('mdot');
+  const lbl = document.getElementById('mlbl');
+  dot.className = 'dot ' + state;
+  lbl.textContent = txt;
+}
+let blinkT = null;
+function blinkDot() {
+  const dot = document.getElementById('mdot');
+  dot.classList.add('blink');
+  if (blinkT) clearTimeout(blinkT);
+  blinkT = setTimeout(() => dot.classList.remove('blink'), 90);
+}
+function log(msg) {
+  document.getElementById('midi-log').textContent = msg;
+}
+
+/* ════════════════════════════════════════════════════
+   KNOB DRAG
+════════════════════════════════════════════════════ */
+document.addEventListener('pointermove', e => {
+  if (!drag) return;
+  const delta = (drag.startY - e.clientY) / 160;
+  const nv    = Math.max(0, Math.min(1, drag.startNorm + delta));
+  setKnob(drag.id, nv);
+});
+document.addEventListener('pointerup', () => { drag = null; });
+
+/* ════════════════════════════════════════════════════
+   PRESET BUTTONS
+════════════════════════════════════════════════════ */
+document.querySelectorAll('.preset-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('on'));
+    btn.classList.add('on');
+    preset = btn.dataset.p;
+    document.getElementById('preset-info').textContent = btn.dataset.p.toUpperCase();
+    activeNotes.forEach((_, n) => noteOff(n));
+  });
+});
+
+/* ════════════════════════════════════════════════════
+   PAD BANK BUTTONS
+════════════════════════════════════════════════════ */
+document.querySelectorAll('.bank-btn[data-bank]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.bank-btn[data-bank]').forEach(b => b.classList.remove('on'));
+    btn.classList.add('on');
+    activeBank = btn.dataset.bank;
+    buildPads();
+  });
+});
+
+/* ════════════════════════════════════════════════════
+   MIDI LEARN BUTTON
+════════════════════════════════════════════════════ */
+document.getElementById('learn-btn').addEventListener('click', () => {
+  learnMode = !learnMode;
+  learnTarget = null;          // cancel any in-progress slot selection
+  document.getElementById('learn-btn').classList.toggle('on', learnMode);
+  buildPads();
+  log(learnMode
+    ? 'LEARN ON — click a pad on screen, then press its key on the MPKmini'
+    : 'LEARN OFF');
+});
+
+document.getElementById('reset-map-btn').addEventListener('click', () => {
+  if (confirm('Clear all pad note assignments?')) {
+    learnMode = false;
+    document.getElementById('learn-btn').classList.remove('on');
+    resetPadMap();
+  }
+});
+
+/* ════════════════════════════════════════════════════
+   OCTAVE BUTTONS
+════════════════════════════════════════════════════ */
+document.getElementById('oct-up').addEventListener('click', () => {
+  if (octShift < 3) { octShift++; buildKeyboard(); }
+});
+document.getElementById('oct-dn').addEventListener('click', () => {
+  if (octShift > -3) { octShift--; buildKeyboard(); }
+});
+
+/* ════════════════════════════════════════════════════
+   COMPUTER KEYBOARD
+════════════════════════════════════════════════════ */
+document.addEventListener('keydown', e => {
+  if (e.repeat) return;
+  if (['INPUT','BUTTON','TEXTAREA'].includes(e.target.tagName)) return;
+  const semi = QWERTY[e.key.toLowerCase()];
+  if (semi !== undefined) {
+    const n = BASE_NOTE + octShift*12 + semi;
+    heldQwerty.add(e.key.toLowerCase());
+    noteOn(n, 100);
+  }
+});
+document.addEventListener('keyup', e => {
+  const semi = QWERTY[e.key.toLowerCase()];
+  if (semi !== undefined) {
+    const n = BASE_NOTE + octShift*12 + semi;
+    heldQwerty.delete(e.key.toLowerCase());
+    noteOff(n);
+  }
+});
+
+/* ════════════════════════════════════════════════════
+   AUDIO CONTEXT RESUME
+════════════════════════════════════════════════════ */
+function resumeCtx() {
+  if (audioCtx && audioCtx.state !== 'running') audioCtx.resume();
+}
+// Resume on any user interaction (fallback for browsers that suspend on click-away)
+document.addEventListener('pointerdown', resumeCtx);
+document.addEventListener('keydown', resumeCtx);
+
+// Resume immediately when the tab becomes visible again.
+// Chrome force-suspends the AudioContext when a tab is hidden regardless
+// of the keep-alive node, so this ensures instant recovery on tab switch.
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') resumeCtx();
+});
+
+/* ════════════════════════════════════════════════════
+   START
+════════════════════════════════════════════════════ */
+document.getElementById('start-btn').addEventListener('click', async () => {
+  document.getElementById('overlay').style.display = 'none';
+  initAudio();
+  buildPads();
+  buildKnobs();
+  buildKeyboard();
+  await initMIDI();
+});
+</script>
+</body>
+</html>

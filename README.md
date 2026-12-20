@@ -145,6 +145,7 @@ Everything JLCPCB needs is in [fab](Musical%20Flyback/Musical%20Flyback%20RevB%2
 | [Musical Flyback RevB Round](Musical%20Flyback/Musical%20Flyback%20RevB%20Round) | **The current board.** Open `Musical Flyback RevB.kicad_pro` in KiCad 9 |
 | [Musical Flyback RevB](Musical%20Flyback/Musical%20Flyback%20RevB) | Earlier rectangular board. Keep it: the round board uses its part libraries |
 | [Musical Flyback RevA](Musical%20Flyback/Musical%20Flyback%20RevA) | First attempt, superseded. Known wiring mistakes, don't build |
+| [web-synth](web-synth) | Browser synth for the AKAI MPK mini, used to play the flyback (moved from Claude-Music-Keyboard) |
 | [simulation](simulation) | ngspice scripts, models, plots and results |
 | [docs](docs) | Schematic PDF and the images on this page |
 | [AGENTS.md](AGENTS.md) | Full engineering record: every decision, issue, fix and open check |

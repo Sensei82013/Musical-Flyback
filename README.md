@@ -10,7 +10,7 @@ I wanted to make music out of lightning, because it's cool and it sounds so good
 
 ![Plasma arc from the 2022 Musical Flyback Transformer prototype](docs/images/prototype-2022-arc.webp)
 
-Now, with a full-time job and AI tools that save me a lot of time, I'm moving fast on the second version below. I don't see an end point for this one, but the short-term plan is a stereo pair I can play drums through.
+Now, with a full-time job and AI tools that save me a lot of time, I'm moving fast on the second version below. Since starting at Base I've learned to value speed: get a prototype built, learn from it and go again, because keeping the momentum going is what keeps the ideas coming. I don't see an end point for this one, but the short-term plan is a stereo pair I can play drums through.
 
 A plasma arc speaker. A flyback transformer makes an arc of up to 25 kV, and the audio changes how strong that arc is. The arc heats and cools the air around it at audio rate, and that is the sound: no cone, no magnet.
 

@@ -1,10 +1,18 @@
-"""ngs.py: run an ngspice netlist through KiCad 9's ngspice.dll (no ngspice.exe on this machine).
-   from ngs import run;  vecs = run(netlist_text)  ->  {plotname: {vector: numpy array}} for the last plot
-   python ngs.py file.cir   prints ngspice's output."""
+"""ngs.py: run an ngspice netlist through the ngspice shared library (KiCad 9 ships one; no ngspice.exe needed).
+   from ngs import run;  vecs = run(netlist_text)  ->  {vector: numpy array} for the last plot
+   python ngs.py file.cir   prints ngspice's output.
+   Library: KiCad 9's ngspice.dll by default; set NGSPICE_DLL to use another (e.g. libngspice.so / .dylib).
+   '.include models.lib' in a netlist always means the models.lib next to this file, and out('x.png') is the
+   path of an output file in plots/, so the scripts can be run from any folder."""
 import ctypes, os, sys, tempfile
 import numpy as np
-DLL = r'C:\Program Files\KiCad\9.0\bin\ngspice.dll'
-os.add_dll_directory(os.path.dirname(DLL))
+HERE = os.path.dirname(os.path.abspath(__file__))
+DLL = os.environ.get('NGSPICE_DLL', r'C:\Program Files\KiCad\9.0\bin\ngspice.dll')
+if hasattr(os, 'add_dll_directory') and os.path.isdir(os.path.dirname(DLL)):
+    os.add_dll_directory(os.path.dirname(DLL))
+def out(name, folder='plots'):
+    """Path of an output file (plots/ by default), folder created on first use."""
+    d = os.path.join(HERE, folder); os.makedirs(d, exist_ok=True); return os.path.join(d, name)
 _ng = ctypes.CDLL(DLL)
 _out = []
 P = ctypes.CFUNCTYPE(ctypes.c_int, ctypes.c_char_p, ctypes.c_int, ctypes.c_void_p)
@@ -31,6 +39,7 @@ def cmd(c):
 def run(net, analysis_cmds=('run',), want=None):
     """Load netlist text (title line first, '.end' last, no .control), run, return vectors of the current plot."""
     del _out[:]
+    net = net.replace('.include models.lib', '.include "%s"' % os.path.join(HERE, 'models.lib').replace('\\', '/'))
     f = tempfile.NamedTemporaryFile('w', suffix='.cir', delete=False); f.write(net); f.close()
     cmd('destroy all'); cmd('remcirc')
     cmd('source ' + f.name.replace('\\', '/'))

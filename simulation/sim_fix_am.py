@@ -23,5 +23,5 @@ if __name__ == '__main__':
             ax[1].plot((t-t[0])*1e3, ip, lw=.4); ax[1].set_ylabel('primary A'); ax[1].set_xlabel('ms')
             ax[0].set_title('Fixed modulator driving the 46 kHz half-bridge: 1 kHz, 0.5 Vpk at the jack, full volume (assumed transformer)')
     for a in ax: a.grid(alpha=.3)
-    plt.tight_layout(); plt.savefig('fix_am.png', dpi=110)
+    plt.tight_layout(); plt.savefig(ngs.out('fix_am.png'), dpi=110)
     print('\n'.join(res))

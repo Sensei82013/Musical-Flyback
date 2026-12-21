@@ -18,7 +18,7 @@ Scripts: `sim_mod.py` (modulator), `sim_bridge.py [freq]` (half-bridge), `sim_ga
 ## Fix: closed-loop modulator (2026-12-17, applied to the board)
 
 Circuit in `AGENTS.md` section 5.4. Scripts: `sim_fix.py` (loop, sine, envelope), `sim_fix_am.py` (full chain with
-the switching bridge). Plots `fix.png`, `fix_am.png`.
+the switching bridge). Plots `plots/fix.png`, `plots/fix_am.png`.
 
 | Check | Result | Verdict |
 |---|---|---|
@@ -30,3 +30,10 @@ the switching bridge). Plots `fix.png`, `fix_am.png`.
 | Bus ripple at 46 kHz | ~6 V pp: half-bridge with DC-block cap draws only while Q1 is on; not a loop instability | Watch |
 | Envelope (noise gate) | 0.1 / 0.2 / 0.4 / 0.8 Vpk -> 0.15 / 0.57 / 1.51 / 3.46 V; ~0 at idle; release ~220 ms | OK |
 
+
+## Corner sweep (2026-12-21, board as built)
+
+Script `sim_sweep.py` (board compensation, supply ±10 %, +15V tolerance, Q3 Vth −2/−3.2/−4 V, TL072 typical or minimum
+output swing, loads 3 Ω–1 kΩ, volume 10–100 %, full chain at 34/46/66 kHz). Table `results/sweep.md`, plots `plots/sweep.png` and `plots/q3_corner.png` (why the Q3 corner fails).
+Summary in `docs/order-readiness-2026-12-21.md`: phase margin 56–84° at every corner, flat response, THD ≤ 1 % to 1 Vpk,
+full chain 0.1–0.2 % THD across the carrier range. **One corner fails:** Q3 |Vth| ≲ 2.5 V with a TL072 at its minimum swing.

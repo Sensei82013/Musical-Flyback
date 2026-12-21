@@ -56,5 +56,5 @@ for amp in (0.5, 1.0, 2.0):
     if amp == 1.0:
         ax[1].plot(t[m]*1e3, r['bus'][m], label='24Vbus'); ax[1].plot(t[m]*1e3, r['g'][m], label='Q3 gate')
 ax[1].set_xlabel('ms'); ax[1].set_ylabel('V'); ax[1].set_title('1 kHz, 1 Vpk input, full volume, 12 ohm bridge load'); ax[1].legend(); ax[1].grid(alpha=.3)
-plt.tight_layout(); plt.savefig('mod.png', dpi=110)
+plt.tight_layout(); plt.savefig(ngs.out('mod.png'), dpi=110)
 print('\n'.join(out))

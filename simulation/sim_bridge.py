@@ -3,7 +3,7 @@
 Load: J1 primary -> C24 2.2u -> GND. The transformer is not designed yet: ASSUMED leakage 5 uH, magnetising 50 uH,
 arc load reflected as a resistor Rarc across the magnetising inductance."""
 import sys, numpy as np, ngs, matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt
-F = float(sys.argv[1]) if len(sys.argv) > 1 else 46e3
+F = float(sys.argv[1]) if len(sys.argv) > 1 and sys.argv[0].endswith('sim_bridge.py') else 46e3   # carrier, Hz
 T = 1 / F; TDIS = 0.6e-6                       # SG3525 discharge (output blanking) with CT 1n, RD 200
 INH = T / 2 - TDIS                             # OUTA high time
 def net(Rarc, ISRC=0.13, ISNK=0.27):
@@ -89,7 +89,7 @@ def main():
           ax[2].plot(us, ip[m], label='primary current'); ax[2].plot(us, i1[m], label='Q1 drain', alpha=.7); ax[2].legend(); ax[2].set_ylabel('A'); ax[2].set_xlabel('us')
           for a in ax: a.grid(alpha=.3)
           ax[0].set_title('Half-bridge at %.0f kHz, assumed transformer (Lk 5 uH, Lm 50 uH, arc 3 ohm reflected)' % (F/1e3))
-          plt.tight_layout(); plt.savefig('bridge.png', dpi=110)
+          plt.tight_layout(); plt.savefig(ngs.out('bridge.png'), dpi=110)
   print('\n'.join(rep))
 
 if __name__ == '__main__':

@@ -1,0 +1,6 @@
+VR2  50%, input 1.0 Vpk, VR1 threshold 0.60 V: envelope max 0.21 V (idle 0.18 V); gate never opens
+VR2 100%, input 1.0 Vpk, VR1 threshold 0.60 V: envelope max 0.46 V (idle 0.42 V); gate never opens
+VR2  50%, input 0.3 Vpk, VR1 threshold 0.60 V: envelope max 0.18 V (idle 0.18 V); gate never opens
+VR2 100%, input 0.3 Vpk, VR1 threshold 0.60 V: envelope max 0.42 V (idle 0.42 V); gate never opens
+VR2  50%, input 1.0 Vpk, VR1 threshold 0.25 V: envelope max 0.21 V (idle 0.18 V); gate never opens
+VR2 100%, input 0.0 Vpk, VR1 threshold 0.30 V: envelope max 0.42 V (idle 0.18 V); gate open 116.7 ms, first pulses 135.7 ms, full duty 181.7 ms, gate closes 400.0 ms, 1 gate transitions

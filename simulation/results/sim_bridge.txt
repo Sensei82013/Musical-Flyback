@@ -1,0 +1,14 @@
+Rarc= 3.0 ohm, f=46.0 kHz:  input power 43.2 W, primary current 3.65 A rms / 4.7 A pk
+   Q1 loss 0.31 W, Q2 loss 0.27 W (conduction + switching, approx models)
+   gate Vgs: Q1 max 13.7 V, Q2 max 14.8 V;  Q2 gate rise 10-90% 610 ns, fall 376 ns
+   effective dead time (Q1 Vgs<3 V to Q2 Vgs>3 V): 337 ns
+   both gates > 3 V at once: 0 ns per 4 cycles;  peak Q1 drain current 4.7 A
+   bootstrap VB-VS min 13.7 V;  C24 voltage 2.51..19.71 V;  24Vbus 23.29..24.21 V
+   switch node overshoot 24.8 V / undershoot -0.6 V
+Rarc=10.0 ohm, f=46.0 kHz:  input power 16.6 W, primary current 1.36 A rms / 2.1 A pk
+   Q1 loss 0.07 W, Q2 loss 0.06 W (conduction + switching, approx models)
+   gate Vgs: Q1 max 13.6 V, Q2 max 14.8 V;  Q2 gate rise 10-90% 607 ns, fall 376 ns
+   effective dead time (Q1 Vgs<3 V to Q2 Vgs>3 V): 336 ns
+   both gates > 3 V at once: 0 ns per 4 cycles;  peak Q1 drain current 2.1 A
+   bootstrap VB-VS min 13.6 V;  C24 voltage 8.09..14.19 V;  24Vbus 23.69..24.17 V
+   switch node overshoot 24.7 V / undershoot -0.6 V

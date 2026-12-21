@@ -1,0 +1,17 @@
+OP RL=  6: vb 13.42  aud 13.42  fb 13.42  gate 19.92  24Vbus 12.08 V  P(Q3) 24.0 W  env -0.000
+   AC jack->bus: 12.3 V/V at 1 kHz, peaking 4.8 dB, -3 dB at 56 kHz, low -3 dB 0 Hz
+   step: 15.29 -> 11.05 V, overshoot -93 %
+OP RL= 12: vb 13.42  aud 13.42  fb 13.42  gate 20.19  24Vbus 12.08 V  P(Q3) 12.0 W  env -0.000
+   AC jack->bus: 12.2 V/V at 1 kHz, peaking 5.2 dB, -3 dB at 75 kHz, low -3 dB 0 Hz
+   step: 15.38 -> 10.93 V, overshoot -90 %
+OP RL= 48: vb 13.42  aud 13.42  fb 13.42  gate 20.51  24Vbus 12.08 V  P(Q3) 3.0 W  env -0.000
+   AC jack->bus: 12.2 V/V at 1 kHz, peaking 10.7 dB, -3 dB at 75 kHz, low -3 dB 0 Hz
+   step: 15.51 -> 10.77 V, overshoot -83 %
+OP RL=200: vb 13.42  aud 13.42  fb 13.42  gate 20.68  24Vbus 12.08 V  P(Q3) 0.7 W  env -0.000
+   AC jack->bus: 12.2 V/V at 1 kHz, peaking 20.5 dB, -3 dB at 53 kHz, low -3 dB 0 Hz
+   step: 15.23 -> 10.75 V, overshoot -117 %
+SINE 1000 Hz 0.4 Vpk, RL 12: 24Vbus 7.18..16.97 V, gate 20.07..20.34 V, THD ~0.2 %, env 1.51 V
+SINE 1000 Hz 0.8 Vpk, RL 12: 24Vbus 2.27..21.86 V, gate 19.97..20.55 V, THD ~0.6 %, env 3.44 V
+SINE 100 Hz 0.8 Vpk, RL 12: 24Vbus 3.31..20.85 V, gate 19.99..20.49 V, THD ~0.0 %, env 3.49 V
+SINE 10000 Hz 0.4 Vpk, RL 12: 24Vbus 3.70..21.23 V, gate 19.98..20.48 V, THD ~6.9 %, env 1.50 V
+GATE envelope (full volume) for jack 1 kHz 0.02 Vpk -> 0.00 V, 0.05 Vpk -> 0.01 V, 0.1 Vpk -> 0.15 V, 0.2 Vpk -> 0.57 V, 0.4 Vpk -> 1.51 V, 0.8 Vpk -> 3.46 V

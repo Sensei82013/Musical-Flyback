@@ -55,5 +55,5 @@ for a, amp, vth in ((0.5, 1.0, 0.6), (1.0, 1.0, 0.6), (0.5, 0.3, 0.6), (1.0, 0.3
         x.plot(t*1e3, 10*d, label='duty x10'); x.plot(t*1e3, sd/5, label='/SHUTDOWN /5', alpha=.6)
         x.axhline(vth, ls=':', c='k'); x.set_title(f'VR2 {a*100:.0f}%, {amp} Vpk tone 20-220 ms, threshold {vth} V', fontsize=9)
         x.set_xlabel('ms'); x.grid(alpha=.3); x.legend(fontsize=7); k += 1
-plt.tight_layout(); plt.savefig('gate.png', dpi=110)
+plt.tight_layout(); plt.savefig(ngs.out('gate.png'), dpi=110)
 print('\n'.join(rep))

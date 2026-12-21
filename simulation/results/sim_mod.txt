@@ -1,0 +1,11 @@
+OP  RL=12 ohm  VR2=  0%  vp=14.46 V  gate=14.46 V  Vsg=9.54 V  24Vbus=23.77 V  wiper=0.00 V  env=0.00 V  P(Q3)=0.46 W
+OP  RL=12 ohm  VR2= 50%  vp=14.58 V  gate=14.58 V  Vsg=9.42 V  24Vbus=23.77 V  wiper=0.59 V  env=0.18 V  P(Q3)=0.46 W
+OP  RL=12 ohm  VR2=100%  vp=14.63 V  gate=14.63 V  Vsg=9.37 V  24Vbus=23.77 V  wiper=0.87 V  env=0.42 V  P(Q3)=0.46 W
+OP  RL=48 ohm  VR2=  0%  vp=14.46 V  gate=14.46 V  Vsg=9.54 V  24Vbus=23.94 V  wiper=0.00 V  env=0.00 V  P(Q3)=0.03 W
+OP  RL=48 ohm  VR2= 50%  vp=14.58 V  gate=14.58 V  Vsg=9.42 V  24Vbus=23.94 V  wiper=0.59 V  env=0.18 V  P(Q3)=0.03 W
+OP  RL=48 ohm  VR2=100%  vp=14.63 V  gate=14.63 V  Vsg=9.37 V  24Vbus=23.94 V  wiper=0.87 V  env=0.42 V  P(Q3)=0.03 W
+TRANSFER RL=12: bus goes 90%->10% for gate 19.98..20.54 V (Vsg 4.02..3.46 V)
+TRANSFER RL=48: bus goes 90%->10% for gate 20.42..20.70 V (Vsg 3.58..3.30 V)
+AUDIO VR2=100% RL=12  in 0.5 Vpk: gate 14.62..14.64 V, 24Vbus 23.767..23.768 V (swing 0.2 mV pp)
+AUDIO VR2=100% RL=12  in 1.0 Vpk: gate 14.58..14.64 V, 24Vbus 23.767..23.768 V (swing 0.5 mV pp)
+AUDIO VR2=100% RL=12  in 2.0 Vpk: gate 14.49..14.66 V, 24Vbus 23.767..23.769 V (swing 1.5 mV pp)

@@ -83,5 +83,5 @@ if __name__ == '__main__':
         ev.append(r['env'].max())
     out.append('GATE envelope (full volume) for jack 1 kHz ' + ', '.join(f'{a} Vpk -> {e:.2f} V' for a, e in zip(lv, ev)))
     ax[1, 1].semilogx(lv, ev, 'o-'); ax[1, 1].set_title('noise-gate envelope vs input (full volume)'); ax[1, 1].set_xlabel('jack Vpk'); ax[1, 1].set_ylabel('V at LM393 IN-'); ax[1, 1].grid(alpha=.3, which='both')
-    plt.tight_layout(); plt.savefig('fix.png', dpi=110)
+    plt.tight_layout(); plt.savefig(ngs.out('fix.png'), dpi=110)
     print('\n'.join(out))

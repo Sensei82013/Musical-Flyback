@@ -136,18 +136,33 @@ The Q3 position was read from the board file, not measured. Check it in KiCad be
 
 ## Simulation
 
-Run in ngspice. Plots, scripts and all results are in [simulation](simulation/RESULTS.md).
+Everything is simulated in ngspice from Python, and there is one script per block. How to run them, what each
+one covers, and the results are in [simulation/README.md](simulation/README.md). The short version:
 
-![Modulator with the switching bridge](simulation/fix_am.png)
+```powershell
+pip install -r simulation/requirements.txt
+```
+```powershell
+python simulation/run_all.py
+```
 
-| Check | Result |
+`run_all.py` uses KiCad 9's ngspice library and takes about 9 minutes. Plots go to `simulation/plots/` and results to `simulation/results/`.
+
+| Check (current board, every supply and part-tolerance corner) | Result |
 |---|---|
+| Modulator loop stability | Phase margin 56–84° |
+| Audio response, jack → bridge supply | About 21 dB at full volume, flat within 0.14 dB from 1.7 Hz to 71 kHz or more |
+| Distortion, 1 kHz | ≤ 1 % up to 1 V peak at the jack; 0.1–0.2 % through the switching bridge, carrier 34–66 kHz |
 | Bridge supply at idle | 12.1 V |
-| Full chain, 0.5 V peak at the audio jack, full volume | Supply swings 6.6 to 17.6 V, 0.2 % distortion |
-| Q3 heat | About 9 W, into the heatsink |
+| Q3 heat | 9.7–14.5 W at idle, into the heatsink |
 | Gate drive | No overlap between Q1 and Q2, about 340 ns dead time |
+| One failing corner | A Q3 with a low gate threshold (≲ 2.5–2.8 V) **and** a TL072 at its weakest output swing: no audio. Either part alone is fine |
 
-The transformer maker doesn't publish inductance, so these runs assume 5 µH leakage and 50 µH magnetising. Measuring the real 40-turn primary comes first.
+![Corner sweep of the modulator](simulation/plots/sweep.png)
+
+![Why a low-threshold Q3 with a weak TL072 fails](simulation/plots/q3_corner.png)
+
+The transformer maker doesn't publish inductance, so the bridge runs assume 5 µH leakage and 50 µH magnetising. Measuring the real 40-turn primary comes first. Creepage, clearance and the order check are in [docs/order-readiness-2026-12-21.md](docs/order-readiness-2026-12-21.md).
 
 ## Ordering
 
@@ -170,7 +185,7 @@ Buying the extra parts, per board:
 | Q3: Infineon IRF9540NPBF | LCSC C2575 or DigiKey |
 | J2: Same Sky SJ3-35053A | DigiKey or Mouser (not at LCSC) |
 | Transformer plug KF2EDGK-7.62-2P | LCSC C440890, can ship with the JLC order. No DigiKey listing found |
-| 2 TO-247 and 1 TO-220 insulator pads, 3 insulating M3 shoulder washers (or nylon M3 screws) | Any supplier |
+| 2 TO-247 and 1 TO-220 insulator pads, 3 nylon M3 screws (a shoulder washer under the screw head can't reach the FET tab through the board) | Any supplier |
 
 After mounting the FETs, check with a meter that each tab is open-circuit to the heatsink, and the heatsink open-circuit to ground.
 
@@ -191,7 +206,7 @@ After mounting the FETs, check with a meter that each tab is open-circuit to the
 | [Musical Flyback RevB Round](Musical%20Flyback/Musical%20Flyback%20RevB%20Round) | **The current board.** Open `Musical Flyback RevB.kicad_pro` in KiCad 9 |
 | [Musical Flyback RevA](Musical%20Flyback/Musical%20Flyback%20RevA) | First attempt, superseded. Known wiring mistakes, don't build |
 | [web-synth](web-synth) | Browser synth for the AKAI MPK mini, used to play the flyback (moved from Claude-Music-Keyboard) |
-| [simulation](simulation) | ngspice scripts, models, plots and results |
+| [simulation](simulation) | ngspice scripts, models, plots and results ([how to run them](simulation/README.md)) |
 | [docs](docs) | Schematic PDF and the images on this page |
 | [AGENTS.md](AGENTS.md) | Full engineering record: every decision, issue, fix and open check |
 

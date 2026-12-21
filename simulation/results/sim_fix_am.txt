@@ -1,0 +1,2 @@
+jack 0.0 Vpk 1 kHz: 24Vbus 9.5..15.4 V, primary current peak -1.9..1.9 A, Q3 gate 19.88..21.19 V
+jack 0.5 Vpk 1 kHz: 24Vbus 4.8..22.0 V, primary current peak -2.9..2.9 A, Q3 gate 19.65..21.47 V

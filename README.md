@@ -197,3 +197,7 @@ After mounting the FETs, check with a meter that each tab is open-circuit to the
 ## Background
 
 Started from the [Easy Flyback I](https://franzolielectronics.com/easy-flyback-i/) design by Franzoli Electronics and Marko Bakula's [half-bridge flyback driver](https://markobakula.wordpress.com/about/half-bridge-flyback-driver/).
+
+## Compare notes
+
+This one turns music into something you can see and hear in the air. If you've built a singing arc, a plasma speaker or a Tesla coil that plays music, I'd like to hear how yours went, and questions or ideas about this board are welcome too. [Open an issue](https://github.com/Sensei82013/Musical-Flyback/issues) or message me on [LinkedIn](https://www.linkedin.com/in/tobi-spitz-58b64a1b7/).

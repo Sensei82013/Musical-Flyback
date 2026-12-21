@@ -1,5 +1,15 @@
 # Musical Flyback
 
+## The 2022 prototype
+
+The video and photo below are from my first prototype in 2022. The new board further down is a work in progress.
+
+15kV at 1kHz and <100mA
+
+**[Watch the 2022 prototype demo on YouTube](https://www.youtube.com/watch?v=dJZtLxLYU8c)**
+
+![Plasma arc from the 2022 Musical Flyback Transformer prototype](docs/images/prototype-2022-arc.webp)
+
 A plasma arc speaker. A flyback transformer makes an arc of up to 25 kV, and the audio changes how strong that arc is. The arc heats and cools the air around it at audio rate, and that is the sound: no cone, no magnet.
 
 ![Round RevB board](docs/images/render-iso.png)
@@ -182,11 +192,8 @@ After mounting the FETs, check with a meter that each tab is open-circuit to the
 | [web-synth](web-synth) | Browser synth for the AKAI MPK mini, used to play the flyback (moved from Claude-Music-Keyboard) |
 | [simulation](simulation) | ngspice scripts, models, plots and results |
 | [docs](docs) | Schematic PDF and the images on this page |
-| [docs/prototype-2022.md](docs/prototype-2022.md) | The 2022 prototype: demo video, photo and output specs |
 | [AGENTS.md](AGENTS.md) | Full engineering record: every decision, issue, fix and open check |
 
 ## Background
-
-The first prototype was built in 2022: [the 2022 prototype](docs/prototype-2022.md) (15 kV at 1 kHz, demo video and photo).
 
 Started from the [Easy Flyback I](https://franzolielectronics.com/easy-flyback-i/) design by Franzoli Electronics and Marko Bakula's [half-bridge flyback driver](https://markobakula.wordpress.com/about/half-bridge-flyback-driver/).

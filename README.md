@@ -2,13 +2,15 @@
 
 ## The 2022 prototype
 
-The video and photo below are from my first prototype in 2022. The new board further down is a work in progress.
+I wanted to make music out of lightning, because it's cool and it sounds so good. Like my Tesla coil, it started with YouTube videos about high voltage, and a musical arc showed up in my recommendations. In the summer of 2022, after my first core EE courses, I was back home in my garage with my school lab kit and breadboard, trying to get it working in the two weeks before I left for my first internship in the Midwest. The video and photo below are what came out of it. After that, school, work and life kept me busy, and I never came back to do it better.
 
 15kV at 1kHz and <100mA
 
 **[Watch the 2022 prototype demo on YouTube](https://www.youtube.com/watch?v=dJZtLxLYU8c)**
 
 ![Plasma arc from the 2022 Musical Flyback Transformer prototype](docs/images/prototype-2022-arc.webp)
+
+Now, with a full-time job and AI tools that save me a lot of time, I'm moving fast on the second version below. I don't see an end point for this one, but the short-term plan is a stereo pair I can play drums through.
 
 A plasma arc speaker. A flyback transformer makes an arc of up to 25 kV, and the audio changes how strong that arc is. The arc heats and cools the air around it at audio rate, and that is the sound: no cone, no magnet.
 

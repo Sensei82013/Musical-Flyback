@@ -12,7 +12,11 @@ Confidence tags used below:
 
 ## 0. Read this first
 
-**2026-12-18: the ROUND board (`Musical Flyback RevB Round/`) is ready to order; JLC files are in its `fab/` folder (not ordered yet). Not bench-tested. The warning below was written 2026-12-01 about the old rectangular RevB; its "board will not work" issues are fixed on the round board.**
+**Current state (checked 2026-12-21 against the files on GitHub `main`, commit 2b7e537): the ROUND board (`Musical Flyback RevB Round/`) is Ø95 mm and ready to order.** Its JLC files in `fab/` were rebuilt 2026-12-19 for the Ø95 outline. **Not ordered from JLC yet, not built, not bench-tested.** The last layout change (2026-12-19) only grew the outline and the two board-wide GND pours from Ø90 to Ø95 so Q1/Q2 sit inside the ground plane; no part or track moved. Positions that matter for the heatsink are in section 10, *Heatsink and mechanical*.
+
+**Where the round-board history is:** the dated entries for the round board (placement, planes, routing, SMD swaps, modulator fix, stereo, C24/FET moves, Ø95) sit inside **section 6, Issue 4**, from "step 3" onward, not in the section 10 work log. Read them there; the section 10 work log points to them.
+
+*(Earlier note, 2026-12-18: the round board was ready to order at Ø90 mm. The warning below was written 2026-12-01 about the old rectangular RevB; its "board will not work" issues are fixed on the round board.)*
 
 Section 6 lists issues found while writing this file. The first four are "board will not work as intended" class. Several of them were **approved by the assistant in earlier reviews** and were wrong (see section 7, "Retractions"). Do not tell the user the schematic is "correct" until section 6 has been worked through and the files re-parsed.
 
@@ -58,7 +62,7 @@ Musical Flyback/                      <- git repo root (GitHub: Sensei82013/Musi
     └── Musical Flyback RevB Round/   CURRENT board: KiCad project, Components/, fab/ (JLC order files)
 ```
 
-**Don't rename or move the board folders:** the round project's library tables point at `${KIPRJMOD}/../Musical Flyback RevB/Components/`. After a board or schematic change, re-export `docs/` (and `fab/`) so the README pictures match. `.gitignore` leaves out backups (`*.before-*`, `*-backups/`) and the renders beside the board.
+**Don't rename or move the board folders:** the round project's library tables point at `${KIPRJMOD}/../Musical Flyback RevB/Components/`. After a board or schematic change, re-export `docs/` (and `fab/`) so the README pictures match. `.gitignore` leaves out backups (`*.before-*`, `*-backups/`) and the renders beside the board. The scripts that build `fab/`, the planes and the routing live outside this repo, on the user's PC: see section 10, *Files that exist only on the user's PC*.
 
 KiCad global labels in RevB: `24Vbus`, `Carrier Frequency`, `SG3525 Shutdown`, `U4 IN-`, `U5 IN+`, `pin1+9`, `pin2+16`, `Stereo B`; local label `Switch Node`. (Some net names are stale. For example `U4 IN-` is the TL072 output net and `U5 IN+` is the envelope net. Ignore the names, read the pins.)
 
@@ -83,7 +87,7 @@ AMPLITUDE PATH (never sees the carrier)                            │ drain of 
 - **Noise gate rationale:** without gating, a fixed carrier at idle makes a constant arc/hiss. The gate should enable the oscillator only when audio exceeds a threshold. (Implementation currently inverted, see Issue 2.)
 - **Audio input:** 3.5 mm TRS jack, **not** USB-C. USB-C audio is digital and needs a DAC. Users with USB-C phones use a USB-C→3.5 mm adapter.
 
-**Stereo plan:** two fully independent channels (own SG3525, IR2104, half-bridge, modulator). Only an empty `Stereo B` sheet placeholder exists. Power sharing between channels is undecided.
+**Stereo plan:** two fully independent channels (own SG3525, IR2104, half-bridge, modulator). Only an empty `Stereo B` sheet placeholder exists. Power sharing between channels is undecided. **Superseded 2026-12-13:** stereo is two identical mono boards with a JP1 channel jumper and a J7 carrier-sync header (section 10, *Stereo*). The noise-gate inversion mentioned above was fixed 2026-12-01 (Issue 2).
 
 ---
 
@@ -102,9 +106,13 @@ AMPLITUDE PATH (never sees the carrier)                            │ drain of 
 | Resistor guidance given | 0603 for signal/bias, larger/SMD power packages for the 1 W gate/snubber parts (low inductance). RevB footprints do **not** match this, see Issue 7. |
 | Layout guidance | See section 8. |
 
+**Round board, as it stands 2026-12-21 [FILE, parsed from the round `.kicad_pcb` on `main`]:** some rows above describe the rectangular RevB and were later changed by decisions logged under Issue 4. Gate driver is IR2104STRPBF (SOIC-8), oscillator SG3525AP013TR (SO-16), Q3 is IRF9540NPBF in TO-220 on the bottom side under the heatsink (not D2PAK), R16 is 10 kΩ (Issue 4), and the small electrolytics stayed electrolytic: C26 1 µF 50 V, C23 2.2 µF 50 V and C21 10 µF 25 V are all `CP_Elec_4x5.7` with LCSC parts (no ceramic swap). Section 9 has the full current list.
+
 ---
 
 ## 5. As-built schematic, RevB **[FILE]**
+
+**Note (2026-12-21):** 5.1 to 5.3 still describe the rectangular RevB as parsed on 2026-12-01, with fixes marked inline; 5.4 and 5.5 were updated for the round board's 2026-12-17 modulator fix. For the round board's current values and packages use section 9 or `fab/MusicalFlyback-RevB-BOM.csv`. Known differences on the round board: R16 10 kΩ, C26 1 µF 50 V (was C12Electrolytic1), C2 100 µF, C5 10 µF, C12 22 µF, R7 11 kΩ, D4 zener on Q3's gate, D5 TVS on the +24 V input, J7 sync header and JP1 channel jumper.
 
 Connectivity below comes from the `.kicad_pcb` pad nets (saved 2026-05-09) and was cross-checked against the 2026-04-26 netlist. Refs in sch and pcb match (87 schematic symbols, of which 18 are `TP1–TP18` with no PCB footprint yet).
 
@@ -351,6 +359,7 @@ SG3525 outputs A and B alternate (internal toggle flip-flop), so each output tog
   - **GitHub repo (user 2026-12-19: "make a github repo for this project like all others"):** README, `docs/` images and `simulation/` added (section 2). No KiCad file changed.
   - **Stereo-ready (user, 2026-12-13: "Two mono boards" ... "yes please add both"): DONE.** Backups `*.before-stereo-20261213-233502.*`. JP1 (`Jumper:SolderJumper-3_P1.3mm_Open_RoundedPad1.0x1.5mm`, not in BOM) at (−7.6, +38.7) mm, vertical, ring pad top; J2's tip net is now `/JACK_TIP`, C21's side stays `/AUDIO_TIP`, ring `Stereo B`. J7 (LCSC C32713269) at (+8.75, +13.5). R8 turned horizontal at (−9.8, +33.6). C14's GND pad has its own via (the sync traces cut it off). Scripts `scripts/stereo_sch.py`, `power_planes_compact.py`. DRC 0 errors, 0 unconnected, parity 0, ERC 0.
   - **Before ordering this round board, still open:** Issue 7 leftovers (C5/C12 values on 0805 pads, R2/R3 "1 W" on 0805, R18 1 W axial, C9/C10 part choice), Issues 6 and 8, heatsink sizing for Q1/Q2/Q3 (layout done 2026-12-13, full-diameter disk, live tabs), LCSC numbers on every part, solder mask colour (still green), and a final look at silkscreen. Gerbers, drill, CPL and BOM are the user's to export.
+    - **Status of that list on 2026-12-21:** Issue 7 leftovers done (2026-12-13); Issue 6 done (2026-12-17 modulator fix); LCSC numbers on every JLC-placed part, in the schematic and on the board (2026-12-13, board copy 2026-12-18); Gerbers, drill, BOM and CPL exported to `fab/` (2026-12-18, rebuilt 2026-12-19 for Ø95); silkscreen label check done (2026-12-18). **Still open:** Issue 8 (VR1 range, hysteresis, LM393 section B inputs), heatsink sizing (losses never estimated), and the solder mask colour (fab README leaves it to the order page, green by default).
 - **Bench check before the transformer:** scope U5 pin 11 (OUTA), set VR3 for 46 kHz there, and confirm the IR2104 HO/LO and switch node follow at the same frequency.
 
 ### Issue 5. 2000 µF on the modulated bus will low-pass the audio **[REASONED]** — **FIXED 2026-12-01 (user agreed)**: C1Electrolytic1/C3Electrolytic1 moved to +24V (before Q3). New **C25 100 nF 50 V 0603** (LCSC C14663, JLC basic, confirm) on `24Vbus` as the half-bridge's local HF decoupling: place it at Q1 drain / Q2 source. 100 nF × ~10 Ω ≈ 1 µs, far above audio. TP3 stays on 24Vbus
@@ -363,7 +372,7 @@ Q3 is a series pass element that can only *source* current. Bulk C1Electrolytic1
 - Thermal: D2PAK on PCB copper only. Any linear-region dissipation must be calculated.
 **Suggestion:** simulate (LTspice) the pass element with the real load, or close a feedback loop (op-amp compares divided Vbus to audio + DC offset) so Vbus follows the audio regardless of FET threshold. **[REASONED]**, not designed.
 
-### Issue 7. Footprint/package errors in the PCB **[FILE]** — **PARTLY FIXED 2026-12-01**: all 0201 R/C → 0603, C9/C10 → 1206. Still open: C5, C12, R2, R3, snubber/gate resistor packages, C12Electrolytic1/C23Electrolytic1 ceramic swap
+### Issue 7. Footprint/package errors in the PCB **[FILE]** — **PARTLY FIXED 2026-12-01**: all 0201 R/C → 0603, C9/C10 → 1206. Still open: C5, C12, R2, R3, snubber/gate resistor packages, C12Electrolytic1/C23Electrolytic1 ceramic swap. **Round board: FIXED 2026-12-13** (C5 10 µF 50 V and C12 22 µF 25 V ceramics, R2/R3 10 Ω 0805, R5/R6 2512, R18 0603, C9/C10 C77501; entries "Placement / label clean-up" and "JLC parts" under Issue 4). The ceramic swap for C26/C23 was not done: both stayed electrolytic with LCSC parts, which is fine. The rectangular RevB still has the old footprints.
 - Every "0603" resistor/cap in RevB uses `R_0201_0603Metric` / `C_0201_0603Metric`. That is imperial **0201** (0.6 × 0.3 mm), not imperial 0603 (`*_0603_1608Metric`). KiCad names are imperial + metric, which is a classic trap. **10 nF 630 V snubber caps (C9, C10) cannot exist in 0201.** Change to 0603 (and a ≥1206/THT film part for the 630 V caps).
 - R2/R3 (10 Ω "1 W") are 0805 (~0.125 W). R5, R6, R18 ("100 Ω 1 W") are THT axial P25.4 mm. That contradicts the low-inductance SMD decision for the snubbers and adds lead inductance at the switch node.
 - C5 ("56 µ 35 V") and C12 ("220 µ 25 V") have **0805** footprints (electrolytic values on ceramic pads). One of value/footprint is wrong.
@@ -418,32 +427,34 @@ In the 2026-04-26 netlist, J2 pins 1 and 2 and C21.2 were all on GND, and J2 pin
 
 `(was 0201)` = footprint changed from imperial 0201 on 2026-12-01 (Issue 7). **Round board, 2026-12-13: every part has an `LCSC` field (schematic + board) except J2 (not stocked by JLC); the full pick list with stock and notes is in `Projects/KiCad/projects/Musical Flyback/scripts/jlc_parts_round.py` and the work-log entry "JLC parts". All 100 nF caps are now 100n 50V (C14663); C23 → 2u2 50V, C26 → 1u 50V.** Added since: C24 (2.2u 250V film, PRI_RET→GND), C25 (100n 0603, 24Vbus→GND); C1/C3 Electrolytic1 now on +24V. Mounting holes H1–H4 (M3) omitted.
 
+**Checked 2026-12-21 against the round board on `main` and `fab/MusicalFlyback-RevB-BOM.csv` [FILE]:** 104 footprints on the board, 95 parts on 43 BOM lines. Not in the JLC BOM/CPL: Q1, Q2, Q3, J2 (hand-soldered), JP1 (bare pads), H1–H4 (plated M4 holes, `MountingHole_4.3mm_M4_DIN965_Pad`, no net). Rows below were corrected where the board disagreed, and rows for parts added after this table was written are at the end.
+
 | Ref | Value | Footprint | Role (current wiring) |
 |---|---|---|---|
 | C1 | 100n 50V | C 0603 (was 0201) | +24V HF bypass |
 | C2 | 100u 35V (was 56u; LCSC C2836442) | C_Elec_6.3x7.7 | LM2596 input bulk (+24V) |
 | C3 | 100n 50V | C 0603 (was 0201) | +24V HF bypass |
-| C4 | 100n 25V | C 0603 (was 0201) | +15V bypass |
+| C4 | 100n 50V (was 25V) | C 0603 (was 0201) | +15V bypass |
 | C5 | 10u 50V X5R (was "56u 35V"; LCSC C440198) | C 0805 | LM2596 input ceramic (+24V) — mismatch fixed 2026-12-13 |
 | C6 | 100n 50V | C 0603 (was 0201) | IR2104 bootstrap cap, VB–VS (fixed 2026-12-01, Issue 1) |
-| C7 | 100n 25V | C 0603 (was 0201) | +15V bypass |
-| C8 | 100n 25V | C 0603 (was 0201) | +15V bypass |
-| C9 | 10n 630V | C 1206 (was 0201) | Q1 snubber cap (24Vbus → R5) |
-| C10 | 10n 630V | C 1206 (was 0201) | Q2 snubber cap (R6 → GND) |
+| C7 | 100n 50V (was 25V) | C 0603 (was 0201) | +15V bypass |
+| C8 | 100n 50V (was 25V) | C 0603 (was 0201) | +15V bypass |
+| C9 | 10n 630V (LCSC C77501) | C 1206 (was 0201) | Q1 snubber cap (24Vbus → R5) |
+| C10 | 10n 630V (LCSC C77501) | C 1206 (was 0201) | Q2 snubber cap (R6 → GND) |
 | C11 | 330p 50V | C 0805 | LM2596 feedforward Cf, across R7 |
 | C12 | 22u 25V X5R (was "220u 25V"; LCSC C45783) | C 0805 | +15V output ceramic — mismatch fixed 2026-12-13 |
 | C13 | 220u 25V | C_Elec_6.3x7.7 | +15V output bulk |
 | C14 | 1n 50V | C 0603 (was 0201) | SG3525 CT (pin 5) |
-| C15 | 100n 25V | C 0603 (was 0201) | +15V bypass |
+| C15 | 100n 50V (was 25V) | C 0603 (was 0201) | +15V bypass |
 | C16 | 100n 50V | C 0603 (was 0201) | +24V bypass (TL072 U4) |
-| C17 | 100n 25V | C 0603 (was 0201) | SG3525 VREF bypass (pin 16) |
-| C18 | 100n 25V | C 0603 (was 0201) | +15V bypass (SG3525) |
-| C19 | 100n 25V | C 0603 (was 0201) | +15V bypass (SG3525) |
+| C17 | 100n 50V (was 25V) | C 0603 (was 0201) | SG3525 VREF bypass (pin 16) |
+| C18 | 100n 50V (was 25V) | C 0603 (was 0201) | +15V bypass (SG3525) |
+| C19 | 100n 50V (was 25V) | C 0603 (was 0201) | +15V bypass (SG3525) |
 | C20 (was C1Electrolytic1) | 1000u 50V | CP_Radial_D12.5mm_P5.00mm | +24V bulk, before Q3 (moved 2026-12-01, Issue 5) |
 | C22 (was C3Electrolytic1) | 1000u 50V | CP_Radial_D12.5mm_P5.00mm | +24V bulk, before Q3 (moved 2026-12-01, Issue 5) |
-| C26 (was C12Electrolytic1) | 1u 25V | CP_Elec_4x5.7 | SG3525 soft-start (pin 8) |
-| C21 (was C21Electrolytic1) | 10u 25V | CP_Elec_4x5.7 | Audio coupling cap, in series: J2 tip → C21 → R8 (fixed 2026-12-01) |
-| C23 (was C23Electrolytic1) | 2u2 25V | CP_Elec_4x5.7 | Envelope detector storage |
+| C26 (was C12Electrolytic1) | 1u 50V (LCSC C72491) | CP_Elec_4x5.7 | SG3525 soft-start (pin 8) |
+| C21 (was C21Electrolytic1) | 10u 25V (LCSC C46550403) | CP_Elec_4x5.7 | Audio coupling cap, in series: J2 tip → C21 → R8 (fixed 2026-12-01) |
+| C23 (was C23Electrolytic1) | 2u2 50V (LCSC C51953422) | CP_Elec_4x5.7 | Envelope detector storage |
 | D1 | US1M (LCSC C412437; UF4007 DO-41 on RevB) | D_SMA (round board) | Bootstrap diode, A = +15V, K = VB (fixed 2026-12-01) |
 | D2 | B5819W (LCSC C64885; 1N5819 equivalent, 40 V 1.5 A) | Nexperia_CFP3_SOD-123W | LM2596 catch diode (K = switch node) |
 | D3 | 1N4148W (LCSC C81598; 1N4148 DO-41 on RevB) | D_SOD-123 (round board) | Envelope rectifier (A = volume wiper side, K = envelope node) |
@@ -454,8 +465,8 @@ In the 2026-04-26 netlist, J2 pins 1 and 2 and C21.2 were all on GND, and J2 pin
 | J5 | Conn_01x02_Pin | PinHeader_1x02_P2.54mm_Vertical | Header: U3.7 / GND (LM393 section B) |
 | J6 | PJ-044AH (round board; PJ-102A on RevB) | Jack_DC_SameSky_PJ-044AH_Vertical, top side (2026-12-13) | 24V DC barrel jack input, 5 A |
 | L1 | 82u | DR125 | LM2596 inductor 82 µH |
-| Q1 | IRFP260NPBF | TO-247-3_Horizontal_TabUp, bottom side (round board) | High-side half-bridge FET (D=24Vbus, S=SW) |
-| Q2 | IRFP260NPBF | TO-247-3_Horizontal_TabUp, bottom side (round board) | Low-side half-bridge FET (D=SW, S=GND) |
+| Q1 | IRFP260NPBF | TO-247-3_Horizontal_TabUp_ShortPads (project lib `TowerConnectors`, since 2026-12-19), bottom side (round board) | High-side half-bridge FET (D=24Vbus, S=SW) |
+| Q2 | IRFP260NPBF | TO-247-3_Horizontal_TabUp_ShortPads (project lib `TowerConnectors`, since 2026-12-19), bottom side (round board) | Low-side half-bridge FET (D=SW, S=GND) |
 | Q3 | IRF9540NPBF (LCSC C2575; IRF9540NSTRLPBF D2PAK on RevB) | TO-220-3_Horizontal_TabUp, bottom side, north (round board) | M_mod: P-ch series pass (S=+24V, D=24Vbus = tab) |
 | R1 | 10k | R 0603 (was 0201) | IR2104 /SD pull-up to +15V |
 | R2 | 10 (0805 125 mW, LCSC C17415; "1W" dropped) | R 0805 | Q1 gate resistor (HO) |
@@ -493,11 +504,20 @@ In the 2026-04-26 netlist, J2 pins 1 and 2 and C21.2 were all on GND, and J2 pin
 | VR1 | 3296W1103LF | Potentiometer_Bourns_3296W_Vertical | Noise-gate threshold (wiper → U3.2) |
 | VR2 | 3296W1103LF | Potentiometer_Bourns_3296W_Vertical | Volume (top via R8, bottom = MOD_BIAS, wiper → U4 pin 5) |
 | VR3 | 3296W1103LF | Potentiometer_Bourns_3296W_Vertical | Carrier frequency trim (wiper → R16 → U5.6; pin 1 NC) |
+| C24 | 2.2u 250V film (Faratronic, LCSC C401210) | C_Film_Dipped_L17.8mm_W8.0mm_P15.00mm (project lib, 2026-12-19) | Series DC block in the primary return, PRI_RET → GND (Issue 3). Replacement must be ≤ 8 mm thick |
+| C25 | 100n 50V (LCSC C14663) | C 0603 | 24Vbus HF decoupling at the bridge (Issue 5) |
+| D4 | BZT52C15 (LCSC C19077412) | D_SOD-123 | Q3 gate clamp, K = +24V (Q3 source), A = Q3 gate (2026-12-13) |
+| D5 | SMAJ26A (LCSC C309879) | D_SMA | +24V input TVS to GND (2026-12-13) |
+| J7 | SYNC, 1×3 header (LCSC C32713269) | PinHeader_1x03_P2.54mm_Vertical | Carrier sync: 1 SYNC_OUT (U5.4), 2 SYNC_IN (U5.3), 3 GND (2026-12-13) |
+| JP1 | CH_SELECT, 3-pad solder jumper | SolderJumper-3_P1.3mm_Open_RoundedPad1.0x1.5mm | Channel select L / R / mono; not in the BOM (2026-12-13) |
+| H1–H4 | M4 plated mounting holes | MountingHole_4.3mm_M4_DIN965_Pad | At (±26.0, ±29.1) mm from the board centre; no net |
 
 ---
 
 ## 10. Status and next steps
-**Status (2026-12-01):** schematic RevB drafted, iterated and netlist-checked. PCB layout started (buck section reviewed). Not yet fab-ready.
+**Status (2026-12-21):** round board Ø95 mm, routed, ERC 0 errors, DRC 0 errors, 0 unconnected, parity 0 (as reported by the 2026-12-19 KiCad run on the user's PC; not re-run since). JLC order files in `fab/`. Not ordered, not built, not bench-tested. Next: place the JLC order (the user signs in and confirms the total), buy the hand-soldered parts and hardware below, then the bench plan in README *First power-up*.
+
+*(Earlier status, 2026-12-01: schematic RevB drafted, iterated and netlist-checked. PCB layout started (buck section reviewed). Not yet fab-ready.)*
 
 **Rule: keep this section current.** Every agent adds a dated line to the *Work log* below whenever it changes the KiCad files or learns something that changes the plan, and updates Section 6 (mark an issue FIXED with the date) in the same turn. KiCad how-to lessons go in `Projects/KiCad/` instead.
 
@@ -507,6 +527,38 @@ In the 2026-04-26 netlist, J2 pins 1 and 2 and C21.2 were all on GND, and J2 pin
 - **Order package made 2026-12-18 (user: "can we order this please? Compile all the necessary files"):** `Musical Flyback RevB Round/fab/` = Gerber zip, BOM (43 lines, 95 parts), CPL, README with the order options. Rebuild with `scripts/fab_round.py` after any board change. **The order itself is NOT placed yet:** the user signs in to JLC and confirms the total.
 - Stock on 2026-12-18, thin ones: J6 C22457866 (40), L1 C2638600 (85), J1 C441364 (86), C24 C401210 (109). The rest is in the thousands. J6 has no JLC/EasyEDA footprint, so its angle must be checked in JLC's preview.
 - J1 is only the board half: the plug KF2EDGK-7.62-2P (LCSC C440890) for the transformer leads is bought separately, one per board.
+- **Where to buy the plug (2026-12-14):** no DigiKey listing was found for KF2EDGK-7.62-2P (DigiKey blocked the automated check, so not confirmed). LCSC stocks it (C440890) and it can ship with the JLC order. Any 7.62 mm pitch 2-position pluggable plug that mates with the KF2EDGV header also works; check pitch and series against the KF2EDGV drawing. **[DOC, partial]**
+- **Hand-soldered FETs (2026-12-14):** buy the exact Infineon parts, IRFP260NPBF (Q1, Q2; LCSC C2678) and IRF9540NPBF (Q3; LCSC C2575). Avoid look-alikes with suffixes such as `-JSM`.
+- **Insulating hardware, per board:** 2 TO-247 and 1 TO-220 thermal insulator pads (silicone or Kapton), 3 insulating shoulder washers for M3 (or nylon M3 screws). After mounting, check with a meter that each tab is open-circuit to the heatsink disk: all three tabs are live.
+
+### Heatsink and mechanical (round board, parsed from the `.kicad_pcb` on `main`, 2026-12-21) **[FILE]**
+Positions in mm from the board centre, seen from the top, x east, y south (KiCad's y axis).
+| Feature | Position | Hole on the board |
+|---|---|---|
+| Board outline | Ø95.0 circle | |
+| M4 mounting holes H1–H4 | (−26.0, −29.1), (+26.0, −29.1), (−26.0, +29.1), (+26.0, +29.1) | 4.3 mm plated |
+| Q1 screw hole (TO-247, bottom side) | (+31.11, −16.70) | 3.6 mm NPTH |
+| Q2 screw hole (TO-247, bottom side) | (+31.11, +16.70) | 3.6 mm NPTH |
+| Q3 screw hole (TO-220, bottom side) | (−13.16, −22.04) | 3.5 mm NPTH |
+- The heatsink is an aluminium disk the same diameter as the board (Ø95), about 5 mm below it, tapped M3 at the three FET holes. Q1/Q2 positions match the 2026-12-19 session's own numbers; the Q3 hole was computed from Q3's footprint position and rotation (no session stated it for the compact layout), so check it in KiCad before drilling.
+- Standoffs on H2/H4 sit about 4.4 mm from the live FET bodies: keep standoffs and nuts ≤ 8 mm across, or use nylon.
+- C24's leads sit 0.2 mm from the FET plastic: solder and trim them flush before fitting Q1/Q2.
+
+### HV working rules (from the 2026-12-14 side chat; general HV practice, **[REASONED]**)
+A 25 kV flyback driven by a 24 V half-bridge with no current limit can kill, even though it is usually less dangerous than a microwave-oven transformer: tens of mA at 25 kV is hundreds of watts. Rules given to the user:
+- Power off and unplug before touching anything. Keep one hand away from the circuit near HV, and stand on a dry, insulated floor.
+- Keep the HV output and the arc at least 10 cm from the board and from people; use a fixed, insulated safety spark gap. 25 kV jumps about 1–2 cm in dry air, further along surfaces and from points.
+- Never add a voltage multiplier or capacitor to the output: stored charge is what makes a shock lethal.
+- Never scope the secondary directly; measure on the primary side only.
+- Bring the bus up slowly from a current-limited bench supply the first time.
+- Ventilate: the open arc makes ozone, nitrogen oxides and UV light.
+- RF burns at 46 kHz go deep without much pain, and the muscle jerk from a shock can throw a hand into the bridge or a hot heatsink.
+
+### Files that exist only on the user's PC (not in this repo)
+- `Projects/KiCad/` knowledge base: `README.md`, `KICAD_SKILLS.md`, `projects/Musical Flyback/NOTES.md`, and the zipped copy of it.
+- Every script named in this file: `Projects/KiCad/projects/Musical Flyback/scripts/*.py` and `*.sh` (for example `fab_round.py`, `grow_outline.py`, `c24_parallel_fets.py`, `c24_rotate.py`, `jlc_parts_round.py`, `power_planes_compact.py`, `route_compact_pipeline.sh`, the `modfix_*.py` and `stereo_sch.py`), and the shared tools in `Projects/KiCad/tools/` (`grid_router.py`, `label_place.py`, `refs_from_netlist.py`, `refill.py`, `stitch_vias.py` and others). `fab/` can only be rebuilt there.
+- The original simulation folder `Projects/KiCad/projects/Musical Flyback/sim/` (`simulation/` here is a copy).
+- KiCad backups `*.before-*` and `*-backups/`, local renders beside the board (`Musical Flyback RevB Round-*.png`, including the older `-power-F/B` and `-routed-F/B` plots), `ECAD folders/` vendor downloads, and `*.kicad_prl`. All git-ignored on purpose.
 
 ### Stereo (user, 2026-12-13): two identical mono boards, one per arc and flyback. IMPLEMENTED 2026-12-13
 Both boards are the same design, built twice (the user ordered 5 of each hand-soldered part, enough for both).
@@ -549,6 +601,8 @@ ngspice results, scripts and plots in `Projects/KiCad/projects/Musical Flyback/s
   - **Next (step 2):** the user decides Issues 2 (gate option A/B), 3 (cap divider vs series DC-block cap), 4 (RT values) and 5 (bulk caps upstream of Q3); then schematic update, placement (J2 on the board edge, U5/VR2/VR3 inside), routing and DRC to 0 errors / 0 unconnected for JLCPCB.
 - **2026-12-01, step 2 (user decisions: comparator inputs swapped, series DC-block cap, bulk caps before Q3; new standing rule: parts in stock → cheap → signal integrity): DONE and applied.** Issues 2, 3, 5 FIXED (details in section 6): U3 inputs swapped (`THRESH` label), C24 2.2 µF film in J1's return (`PRI_RET`), bulk caps on +24V, C25 100 nF on 24Vbus, TP3 kept on 24Vbus. New parts carry an `LCSC` field. Board synced (C24, C25 added and parked). Real files: ERC 0 errors, parity 0, DRC 10 errors (the known placement ones: 9 edge clearance, 1 J2 outline), 130 unconnected. Backups `*.before-step2-20261201-071407.*`. Script for reference: `Projects/KiCad/projects/Musical Flyback/scripts/step2_fix_sch.py`.
   - **Issue 4 (user asked if it is real): yes, it is.** The SG3525's toggle flip-flop alternates OUTA/OUTB, so OUTA (the only output used) switches at f_osc/2: with R16 27 kΩ + VR3 0–10 kΩ the bridge runs at **18.9–25.7 kHz**, partly audible, and twice the volt-seconds per half-cycle of 46 kHz (more saturation margin needed). VR3 can't reach 46 kHz. Proposed fix, free: R16 27k → 10k (VR3 unchanged) gives f_osc 68–132 kHz → bridge **34–66 kHz**, 46 kHz at VR3 ≈ 4.7 kΩ. Waiting for the user's OK.
+- **2026-12-01 to 2026-12-19: round-board entries are logged under section 6, Issue 4** (step 3 onward: routing, round copy, planes, 3D, tower connectors, heatsink layout, SMD swaps, Ø90 compact board, JLC parts and IPC spacing, D4/D5, modulator fix, stereo, label check and order files, C24 and FET moves, Ø95 outline, GitHub repo). Last KiCad change: Ø90 → Ø95 outline, 2026-12-19, commit 2b7e537.
+- **2026-12-21, documentation sync (no KiCad, fab or image file changed):** compared the repo with the Claude Code sessions up to 2026-12-20 01:33 UTC; the KiCad files, `fab/` and renders on `main` already match the final Ø95 state. Updated: section 0 (current state and where the history is), stale notes in sections 3, 4, 5 and Issue 7 marked as superseded, status of the old "before ordering" list, section 9 BOM corrected against the board (100 nF caps are 50 V, C23/C26 50 V, LCSC numbers) with rows added for C24, C25, D4, D5, J7, JP1, H1–H4, and new section 10 notes: buying the J1 plug and FET insulators, heatsink drilling positions parsed from the board, HV working rules, and the list of files that exist only on the user's PC. README got the same buying, drilling and safety notes.
 
 1. Fix Issues 1–4 in the schematic (bootstrap, gate polarity, primary DC blocking, SG3525 frequency).
 2. Decide the modulation architecture (Issues 5–6) and simulate it before layout.

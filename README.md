@@ -17,6 +17,14 @@ A plasma arc speaker. A flyback transformer makes an arc of up to 25 kV, and the
 
 > **Danger: high voltage.** The transformer output can kill, start fires and destroy nearby electronics. An open arc also makes ozone, nitrogen oxides and UV light. Keep the secondary well away from the board, use a safety spark gap, ventilate, and never work on it while it is powered.
 
+Working rules for this build:
+
+- Unplug before touching anything, keep one hand away from the circuit near HV, and stand on a dry, insulated floor.
+- Keep the arc and HV lead at least 10 cm from the board and from people. 25 kV jumps 1 to 2 cm in dry air, further along surfaces.
+- Never add a voltage multiplier or capacitor to the output.
+- Never put a scope on the secondary. Measure on the primary side only.
+- The first time, bring the bus up slowly from a current-limited bench supply.
+
 ## Status
 
 **Design complete and ready to order. Not built or bench-tested yet.** (2026-12-19)
@@ -85,10 +93,24 @@ When the audio level falls below the threshold set by VR1, the comparator shuts 
 | ![Top render](docs/images/render-top.png) | ![Bottom render](docs/images/render-bottom.png) |
 | ![Top copper](docs/images/copper-top.png) | ![Bottom copper](docs/images/copper-bottom.png) |
 
-- **Heatsink:** Q1, Q2 and Q3 lie flat on the bottom, tabs down, on an aluminium disk the same size as the board. **All three tabs are live**, so each needs an insulating pad and shoulder washer.
+- **Heatsink:** Q1, Q2 and Q3 lie flat on the bottom, tabs down, on an aluminium disk the same size as the board (Ø95 mm). **All three tabs are live**, so each needs an insulating pad and shoulder washer.
 - **Copper:** power runs on wide planes on top, and the bottom is one ground plane with a few short jumpers. Planes stay 2 mm from the edge.
 - **Spacing:** IPC-2221 voltage spacing is written into the board's design rules.
 - **Test points:** 18 scope loops, TP1 to TP18.
+- **Mounting:** four plated M4 holes. The two near Q1 and Q2 sit close to their live tabs, so use standoffs and nuts no wider than 8 mm, or nylon.
+
+### Heatsink drilling
+
+Millimetres from the board centre, seen from the top, x to the right (toward J1), y down (toward the audio jack). Tap M3 at the three FET holes.
+
+| Hole | x | y |
+|---|---|---|
+| Q1 screw | +31.11 | −16.70 |
+| Q2 screw | +31.11 | +16.70 |
+| Q3 screw | −13.16 | −22.04 |
+| M4 mounting holes | ±26.0 | ±29.1 |
+
+The Q3 position was read from the board file, not measured. Check it in KiCad before drilling.
 
 ### Jumpers and adjustments
 
@@ -127,6 +149,18 @@ Everything JLCPCB needs is in [fab](Musical%20Flyback/Musical%20Flyback%20RevB%2
 | [README.txt](Musical%20Flyback/Musical%20Flyback%20RevB%20Round/fab/README.txt) | Order settings and what to check in the preview |
 
 **Not fitted by JLCPCB:** Q1 and Q2 (IRFP260N), Q3 (IRF9540N) and J2 (Same Sky SJ3-35053A) are soldered by hand. Each board also needs a KF2EDGK-7.62-2P plug for the transformer.
+
+Buying the extra parts, per board:
+
+| Part | Where |
+|---|---|
+| Q1, Q2: Infineon IRFP260NPBF | LCSC C2678 or DigiKey. Avoid look-alikes such as `-JSM` |
+| Q3: Infineon IRF9540NPBF | LCSC C2575 or DigiKey |
+| J2: Same Sky SJ3-35053A | DigiKey or Mouser (not at LCSC) |
+| Transformer plug KF2EDGK-7.62-2P | LCSC C440890, can ship with the JLC order. No DigiKey listing found |
+| 2 TO-247 and 1 TO-220 insulator pads, 3 insulating M3 shoulder washers (or nylon M3 screws) | Any supplier |
+
+After mounting the FETs, check with a meter that each tab is open-circuit to the heatsink.
 
 ## First power-up
 

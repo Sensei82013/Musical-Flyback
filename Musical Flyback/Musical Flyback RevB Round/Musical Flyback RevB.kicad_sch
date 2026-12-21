@@ -3479,6 +3479,113 @@
 			)
 			(embedded_fonts no)
 		)
+		(symbol "Mechanical:MountingHole_Pad"
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 1.016)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom no)
+			(on_board yes)
+			(property "Reference" "H"
+				(at 0 6.35 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "MountingHole_Pad"
+				(at 0 4.445 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Datasheet" "~"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Description" "Mounting Hole with connection"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "ki_keywords" "mounting hole"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "ki_fp_filters" "MountingHole*Pad*"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(symbol "MountingHole_Pad_0_1"
+				(circle
+					(center 0 1.27)
+					(radius 1.27)
+					(stroke
+						(width 1.27)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "MountingHole_Pad_1_1"
+				(pin input line
+					(at 0 -2.54 90)
+					(length 2.54)
+					(name "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
 		(symbol "Mechanical:MountingHole"
 			(pin_names
 				(offset 1.016)
@@ -13424,8 +13531,8 @@
 		)
 	)
 	(symbol
-		(lib_id "Mechanical:MountingHole")
-		(at 19.05 191.77 0)
+		(lib_id "Mechanical:MountingHole_Pad")
+		(at 44.45 181.61 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -13434,7 +13541,7 @@
 		(fields_autoplaced yes)
 		(uuid "91442b69-9662-4ff4-a482-a65d9a33e29b")
 		(property "Reference" "H4"
-			(at 22.225 190.5 0)
+			(at 47.62 180.34 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -13442,17 +13549,18 @@
 				(justify left)
 			)
 		)
-		(property "Value" "MountingHole"
-			(at 22.225 193.04 0)
+		(property "Value" "MountingHole_Pad"
+			(at 47.62 182.88 0)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(hide yes)
 				(justify left)
 			)
 		)
 		(property "Footprint" "MountingHole:MountingHole_4.3mm_M4_DIN965_Pad"
-			(at 19.05 191.77 0)
+			(at 44.45 181.61 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -13461,7 +13569,7 @@
 			)
 		)
 		(property "Datasheet" "~"
-			(at 19.05 191.77 0)
+			(at 44.45 181.61 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -13470,17 +13578,87 @@
 			)
 		)
 		(property "Description" ""
-			(at 19.05 191.77 0)
+			(at 44.45 181.61 0)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
 			)
 		)
+		(pin "1"
+			(uuid "73c57f6e-e640-4e7b-9553-0501a10db7ca")
+		)
 		(instances
 			(project "Musical Flyback RevB"
 				(path "/e4adb6a2-7b75-4967-9009-13827071115e"
 					(reference "H4")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 44.45 184.15 0)
+		(mirror y)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "46a31441-a541-41ba-a1e8-e3b592cff13c")
+		(property "Reference" "#PWR040"
+			(at 44.45 190.5 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Value" "GND"
+			(at 44.45 187.96 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 134.62 15.24 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 134.62 15.24 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 134.62 15.24 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "1a13b7aa-a5b1-48ea-a07c-9207c4589feb")
+		)
+		(instances
+			(project "Musical Flyback RevB"
+				(path "/e4adb6a2-7b75-4967-9009-13827071115e"
+					(reference "#PWR040")
 					(unit 1)
 				)
 			)
@@ -14820,8 +14998,8 @@
 		)
 	)
 	(symbol
-		(lib_id "Mechanical:MountingHole")
-		(at 19.05 181.61 0)
+		(lib_id "Mechanical:MountingHole_Pad")
+		(at 26.67 181.61 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -14830,7 +15008,7 @@
 		(fields_autoplaced yes)
 		(uuid "b4b2604f-34e5-4e83-8385-f0608609abe2")
 		(property "Reference" "H2"
-			(at 22.225 180.34 0)
+			(at 29.85 180.34 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -14838,17 +15016,18 @@
 				(justify left)
 			)
 		)
-		(property "Value" "MountingHole"
-			(at 22.225 182.88 0)
+		(property "Value" "MountingHole_Pad"
+			(at 29.85 182.88 0)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(hide yes)
 				(justify left)
 			)
 		)
 		(property "Footprint" "MountingHole:MountingHole_4.3mm_M4_DIN965_Pad"
-			(at 19.05 181.61 0)
+			(at 26.67 181.61 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -14857,7 +15036,7 @@
 			)
 		)
 		(property "Datasheet" "~"
-			(at 19.05 181.61 0)
+			(at 26.67 181.61 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -14866,17 +15045,87 @@
 			)
 		)
 		(property "Description" ""
-			(at 19.05 181.61 0)
+			(at 26.67 181.61 0)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
 			)
 		)
+		(pin "1"
+			(uuid "3c0caa13-84b6-4009-8684-6298ea75d5e5")
+		)
 		(instances
 			(project "Musical Flyback RevB"
 				(path "/e4adb6a2-7b75-4967-9009-13827071115e"
 					(reference "H2")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 26.67 184.15 0)
+		(mirror y)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "a0c39a5a-bd68-49ef-805b-c9013c0a28ec")
+		(property "Reference" "#PWR041"
+			(at 26.67 190.5 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Value" "GND"
+			(at 26.67 187.96 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 116.84 25.4 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 116.84 25.4 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 116.84 25.4 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "c6b211b9-168b-4162-89e0-5ed3e5e33b2a")
+		)
+		(instances
+			(project "Musical Flyback RevB"
+				(path "/e4adb6a2-7b75-4967-9009-13827071115e"
+					(reference "#PWR041")
 					(unit 1)
 				)
 			)
@@ -16676,8 +16925,8 @@
 		)
 	)
 	(symbol
-		(lib_id "Mechanical:MountingHole")
-		(at 19.05 186.69 0)
+		(lib_id "Mechanical:MountingHole_Pad")
+		(at 35.56 181.61 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -16686,7 +16935,7 @@
 		(fields_autoplaced yes)
 		(uuid "dc2ac192-795b-4289-82bc-1f1b02a54f61")
 		(property "Reference" "H3"
-			(at 22.225 185.42 0)
+			(at 38.73 180.34 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -16694,17 +16943,18 @@
 				(justify left)
 			)
 		)
-		(property "Value" "MountingHole"
-			(at 22.225 187.96 0)
+		(property "Value" "MountingHole_Pad"
+			(at 38.73 182.88 0)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(hide yes)
 				(justify left)
 			)
 		)
 		(property "Footprint" "MountingHole:MountingHole_4.3mm_M4_DIN965_Pad"
-			(at 19.05 186.69 0)
+			(at 35.56 181.61 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -16713,7 +16963,7 @@
 			)
 		)
 		(property "Datasheet" "~"
-			(at 19.05 186.69 0)
+			(at 35.56 181.61 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -16722,17 +16972,87 @@
 			)
 		)
 		(property "Description" ""
-			(at 19.05 186.69 0)
+			(at 35.56 181.61 0)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
 			)
 		)
+		(pin "1"
+			(uuid "71da53a7-483e-4538-8960-c153f271fb0b")
+		)
 		(instances
 			(project "Musical Flyback RevB"
 				(path "/e4adb6a2-7b75-4967-9009-13827071115e"
 					(reference "H3")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 35.56 184.15 0)
+		(mirror y)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "3c60b259-21c0-47f1-9bc0-e91469e29714")
+		(property "Reference" "#PWR042"
+			(at 35.56 190.5 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Value" "GND"
+			(at 35.56 187.96 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 125.73 20.32 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 125.73 20.32 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 125.73 20.32 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "539c5e1c-c6ba-4705-80a4-c35534048848")
+		)
+		(instances
+			(project "Musical Flyback RevB"
+				(path "/e4adb6a2-7b75-4967-9009-13827071115e"
+					(reference "#PWR042")
 					(unit 1)
 				)
 			)
@@ -17321,8 +17641,8 @@
 		)
 	)
 	(symbol
-		(lib_id "Mechanical:MountingHole")
-		(at 19.05 176.53 0)
+		(lib_id "Mechanical:MountingHole_Pad")
+		(at 17.78 181.61 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -17331,7 +17651,7 @@
 		(fields_autoplaced yes)
 		(uuid "f5dc66de-1b3e-45a1-99d2-805380ff90eb")
 		(property "Reference" "H1"
-			(at 22.225 175.26 0)
+			(at 20.96 180.34 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -17339,17 +17659,18 @@
 				(justify left)
 			)
 		)
-		(property "Value" "MountingHole"
-			(at 22.225 177.8 0)
+		(property "Value" "MountingHole_Pad"
+			(at 20.96 182.88 0)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(hide yes)
 				(justify left)
 			)
 		)
 		(property "Footprint" "MountingHole:MountingHole_4.3mm_M4_DIN965_Pad"
-			(at 19.05 176.53 0)
+			(at 17.78 181.61 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -17358,7 +17679,7 @@
 			)
 		)
 		(property "Datasheet" "~"
-			(at 19.05 176.53 0)
+			(at 17.78 181.61 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -17367,17 +17688,87 @@
 			)
 		)
 		(property "Description" ""
-			(at 19.05 176.53 0)
+			(at 17.78 181.61 0)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
 			)
 		)
+		(pin "1"
+			(uuid "d908afd1-eadc-43ef-beda-c67a308bd549")
+		)
 		(instances
 			(project "Musical Flyback RevB"
 				(path "/e4adb6a2-7b75-4967-9009-13827071115e"
 					(reference "H1")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 17.78 184.15 0)
+		(mirror y)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "242eed0c-f6ca-435f-9693-f4f04e222b8d")
+		(property "Reference" "#PWR043"
+			(at 17.78 190.5 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Value" "GND"
+			(at 17.78 187.96 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 107.95 30.48 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 107.95 30.48 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 107.95 30.48 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "d5101d51-eb0f-4979-afed-357759d7d9b5")
+		)
+		(instances
+			(project "Musical Flyback RevB"
+				(path "/e4adb6a2-7b75-4967-9009-13827071115e"
+					(reference "#PWR043")
 					(unit 1)
 				)
 			)

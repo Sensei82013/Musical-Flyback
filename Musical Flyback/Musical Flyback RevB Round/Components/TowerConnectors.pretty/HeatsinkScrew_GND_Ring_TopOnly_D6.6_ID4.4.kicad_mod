@@ -1,0 +1,31 @@
+(footprint "HeatsinkScrew_GND_Ring_TopOnly_D6.6_ID4.4"
+	(version 20241229)
+	(generator "pcbnew")
+	(generator_version "9.0")
+	(layer "F.Cu")
+	(descr "Exposed top-side copper ring (OD 6.6 mm, ID 4.4 mm) around a FET heatsink screw hole drilled by the FET footprint. Board only: grounds the screw head, and through the screw the heatsink. Origin = hole centre.")
+	(tags "heatsink screw ground ring")
+	(property "Reference" "HS**"
+		(at 0 -4 0)
+		(layer "F.SilkS")
+		(hide yes)
+		(effects (font (size 0.8 0.8) (thickness 0.12)))
+	)
+	(property "Value" "GND_ring"
+		(at 0 4 0)
+		(layer "F.Fab")
+		(hide yes)
+		(effects (font (size 0.8 0.8) (thickness 0.12)))
+	)
+	(attr smd board_only exclude_from_pos_files exclude_from_bom)
+	(pad "1" smd custom
+		(at 2.75 0)
+		(size 1.1 1.1)
+		(layers "F.Cu" "F.Mask")
+		(zone_connect 2)
+		(options (clearance outline) (anchor circle))
+		(primitives
+			(gr_circle (center -2.75 0) (end 0 0) (width 1.1) (fill no))
+		)
+	)
+)

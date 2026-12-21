@@ -18,7 +18,7 @@ A plasma arc speaker. A flyback transformer makes an arc of up to 25 kV, and the
 
 | | |
 |---|---|
-| Board | Ø95 mm, 2 layers, SMD where practical, made for JLCPCB assembly |
+| Board | Ø95 mm with eight 45° rim notches, 2 layers, SMD where practical, made for JLCPCB assembly |
 | Input | 24 V DC barrel jack, 3.5 mm audio jack |
 | Carrier | About 46 kHz, adjustable 34 to 66 kHz (SG3525) |
 | Power stage | IR2104 + 2 × IRFP260N half-bridge, series DC-blocking capacitor |
@@ -105,7 +105,7 @@ When the audio level falls below the threshold set by VR1, the comparator shuts 
 | ![Top render](docs/images/render-top.png) | ![Bottom render](docs/images/render-bottom.png) |
 | ![Top copper](docs/images/copper-top.png) | ![Bottom copper](docs/images/copper-bottom.png) |
 
-- **Heatsink:** Q1, Q2 and Q3 lie flat on the bottom, tabs down, on an aluminium disk the same size as the board (Ø95 mm). **All three tabs are live**, so each needs an insulating pad and shoulder washer. The heatsink is grounded: each FET's metal M3 screw head sits on an exposed ground ring on the top side, and the four M4 holes are grounded too.
+- **Heatsink:** Q1, Q2 and Q3 lie flat on the bottom, tabs down, on an aluminium disk the same size as the board (Ø95 mm). **All three tabs are live**, so each needs an insulating pad and shoulder washer. The heatsink floats: nothing on the board grounds it. The M4 holes are on ground, so mount the board to the disk with nylon standoffs (or insulating washers) to keep it that way.
 - **Copper:** power runs on wide planes on top, and the bottom is one ground plane with a few short jumpers. Planes stay 2 mm from the edge.
 - **Spacing:** IPC-2221 voltage spacing is written into the board's design rules.
 - **Test points:** 18 scope loops, TP1 to TP18.
@@ -113,7 +113,7 @@ When the audio level falls below the threshold set by VR1, the comparator shuts 
 
 ### Heatsink drilling
 
-Millimetres from the board centre, seen from the top, x to the right (toward J1), y down (toward the audio jack). Tap M3 at the three FET holes. Use metal M3 screws there: they ground the heatsink.
+Millimetres from the board centre, seen from the top, x to the right (toward J1), y down (toward the audio jack). Tap M3 at the three FET holes.
 
 | Hole | x | y |
 |---|---|---|
@@ -170,9 +170,9 @@ Buying the extra parts, per board:
 | Q3: Infineon IRF9540NPBF | LCSC C2575 or DigiKey |
 | J2: Same Sky SJ3-35053A | DigiKey or Mouser (not at LCSC) |
 | Transformer plug KF2EDGK-7.62-2P | LCSC C440890, can ship with the JLC order. No DigiKey listing found |
-| 2 TO-247 and 1 TO-220 insulator pads, 3 insulating M3 shoulder washers, 3 metal M3 screws | Any supplier |
+| 2 TO-247 and 1 TO-220 insulator pads, 3 insulating M3 shoulder washers (or nylon M3 screws) | Any supplier |
 
-After mounting the FETs, check with a meter that each tab is open-circuit to ground (the heatsink is ground now). One missing washer or pad shorts the bus: Q1 and Q3 tabs are the 24 V bus, Q2's is the switch node.
+After mounting the FETs, check with a meter that each tab is open-circuit to the heatsink, and the heatsink open-circuit to ground.
 
 ## First power-up
 

@@ -22,5 +22,12 @@ ECAD folders/
 
 # Local renders next to the board; the current ones are in docs/images/
 Musical Flyback/Musical Flyback RevB Round/Musical Flyback RevB Round-*.png
+Musical Flyback/Musical Flyback RevB.2/Musical Flyback RevB.2-*.png
 *.bak
 *-bak
+
+# Heatsink: meshes and voxel slices are rebuilt by the scripts in mechanical/heatsink/
+mechanical/heatsink/step/*.stl
+mechanical/heatsink/results/slices/
+mechanical/heatsink/results/run-log*.txt
+mechanical/heatsink/results/sensitivity-log.txt

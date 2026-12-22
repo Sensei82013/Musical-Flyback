@@ -105,7 +105,7 @@ When the audio level falls below the threshold set by VR1, the comparator shuts 
 | ![Top render](docs/images/render-top.png) | ![Bottom render](docs/images/render-bottom.png) |
 | ![Top copper](docs/images/copper-top.png) | ![Bottom copper](docs/images/copper-bottom.png) |
 
-- **Heatsink:** Q1, Q2 and Q3 lie flat on the bottom, tabs down, on an aluminium disk the same size as the board (Ø95 mm). **All three tabs are live**, so each needs an insulating pad and shoulder washer. The heatsink floats: nothing on the board grounds it. The M4 holes are on ground, so mount the board to the disk with nylon standoffs (or insulating washers) to keep it that way.
+- **Heatsink:** Q1, Q2 and Q3 lie flat on the bottom, tabs down, on an aluminium disk the same size as the board (Ø95 mm). **All three tabs are live**, so each needs an insulator (alumina with grease) and a nylon M3 screw. The heatsink floats: nothing on the board grounds it. The M4 holes are on ground, so mount the board to the disk with nylon standoffs (or insulating washers) to keep it that way.
 - **Copper:** power runs on wide planes on top, and the bottom is one ground plane with a few short jumpers. Planes stay 2 mm from the edge.
 - **Spacing:** IPC-2221 voltage spacing is written into the board's design rules.
 - **Test points:** 18 scope loops, TP1 to TP18.
@@ -123,6 +123,10 @@ Millimetres from the board centre, seen from the top, x to the right (toward J1)
 | M4 mounting holes | ±26.0 | ±29.1 |
 
 The Q3 position was read from the board file, not measured. Check it in KiCad before drilling.
+
+**Heatsink design:** [mechanical/heatsink](mechanical/heatsink) has eight STEP designs (plate, straight, radial and pin fins, with and without fan mounts), a FET loss model, a 3D thermal model and a fit check against the board's own STEP. Recommended: `HS-H-skirt-fan.step`, straight fins 22 mm deep with smooth curved walls on the east and west sides and mounts for a 60 mm fan (quiet 24 V fan soldered to TP2/TP4). Order it from JLC CNC without threads and tap the holes yourself; the README there has the fan, ordering options and cheaper off-the-shelf alternatives. Without a fan it holds the simulated load (~10 W, Q3 junction ~84 °C in a 30 °C room) and up to about 21 W; with the fan, about 35 W. Q3, the linear pass FET, makes ~85 % of the heat. All estimated: the transformer that sets the real load hasn't been measured.
+
+![Q3 junction temperature for each heatsink design](mechanical/heatsink/results/compare.png)
 
 ### Jumpers and adjustments
 
@@ -166,16 +170,16 @@ The transformer maker doesn't publish inductance, so the bridge runs assume 5 µ
 
 ## Ordering
 
-Everything JLCPCB needs is in [fab](Musical%20Flyback/Musical%20Flyback%20RevB%20Round/fab):
+Order **RevB.2**. Everything JLCPCB needs is in [fab](Musical%20Flyback/Musical%20Flyback%20RevB.2/fab):
 
 | File | What it is |
 |---|---|
-| [MF-RevB-gerbers.zip](Musical%20Flyback/Musical%20Flyback%20RevB%20Round/fab/MF-RevB-gerbers.zip) | Gerbers and drill files |
-| [MF-RevB-BOM.csv](Musical%20Flyback/Musical%20Flyback%20RevB%20Round/fab/MF-RevB-BOM.csv) | 95 parts on 43 lines, each with an LCSC number |
-| [MF-RevB-CPL.csv](Musical%20Flyback/Musical%20Flyback%20RevB%20Round/fab/MF-RevB-CPL.csv) | Placement, in JLCPCB's own rotations |
-| [README.txt](Musical%20Flyback/Musical%20Flyback%20RevB%20Round/fab/README.txt) | Order settings and what to check in the preview |
+| [MF-RevB.2-gerbers.zip](Musical%20Flyback/Musical%20Flyback%20RevB.2/fab/MF-RevB.2-gerbers.zip) | Gerbers and drill files |
+| [MF-RevB.2-BOM.csv](Musical%20Flyback/Musical%20Flyback%20RevB.2/fab/MF-RevB.2-BOM.csv) | 95 parts on 43 lines, each with an LCSC number |
+| [MF-RevB.2-CPL.csv](Musical%20Flyback/Musical%20Flyback%20RevB.2/fab/MF-RevB.2-CPL.csv) | Placement, in JLCPCB's own rotations |
+| [README.txt](Musical%20Flyback/Musical%20Flyback%20RevB.2/fab/README.txt) | Order settings and what to check in the preview |
 
-**Not fitted by JLCPCB:** Q1 and Q2 (IRFP260N), Q3 (IRF9540N) and J2 (Same Sky SJ3-35053A) are soldered by hand. Each board also needs a KF2EDGK-7.62-2P plug for the transformer.
+**Not fitted by JLCPCB:** Q1 and Q2 (IRFP260N), Q3 (IRF9540N) and J2 (Same Sky SJ3-35053A) are soldered by hand. Each board also needs a Phoenix Contact 1757019 plug for the transformer leads (J1, the board header, is fitted by JLCPCB).
 
 Buying the extra parts, per board:
 
@@ -184,8 +188,9 @@ Buying the extra parts, per board:
 | Q1, Q2: Infineon IRFP260NPBF | LCSC C2678 or DigiKey. Avoid look-alikes such as `-JSM` |
 | Q3: Infineon IRF9540NPBF | LCSC C2575 or DigiKey |
 | J2: Same Sky SJ3-35053A | DigiKey or Mouser (not at LCSC) |
-| Transformer plug KF2EDGK-7.62-2P | LCSC C440890, can ship with the JLC order. No DigiKey listing found |
-| 2 TO-247 and 1 TO-220 insulator pads, 3 nylon M3 screws (a shoulder washer under the screw head can't reach the FET tab through the board) | Any supplier |
+| Transformer plug: Phoenix Contact 1757019 (MSTB 2,5/2-ST-5,08, 12 A) | [DigiKey 277-1011-ND](https://www.digikey.com/en/products/detail/phoenix-contact/1757019/260379). Mates with J1, Phoenix 1755736. Trim J1's pins (4 mm long) to about 1.5 mm: the heatsink is 5 mm below |
+| Optional fan: 24 V 60 × 60 × 15 mm, Mechatronics G6015L24B-RHR (quiet) or Same Sky CFM-6015V-254-362, 4 × M3 × 20 screws | DigiKey / Mouser |
+| 2 TO-247 and 1 TO-220 insulators (0.635 mm alumina, not Sil-Pad: [why](mechanical/heatsink/README.md#results-in-short)), thermal grease, 3 nylon M3 screws ≈ 16 mm (a shoulder washer under the screw head can't reach the FET tab through the board), 4 nylon M4 standoffs 6 mm | Any supplier |
 
 After mounting the FETs, check with a meter that each tab is open-circuit to the heatsink, and the heatsink open-circuit to ground.
 
@@ -203,9 +208,11 @@ After mounting the FETs, check with a meter that each tab is open-circuit to the
 
 | Path | Contents |
 |---|---|
-| [Musical Flyback RevB Round](Musical%20Flyback/Musical%20Flyback%20RevB%20Round) | **The current board.** Open `Musical Flyback RevB.kicad_pro` in KiCad 9 |
+| [Musical Flyback RevB.2](Musical%20Flyback/Musical%20Flyback%20RevB.2) | **The current board.** Open `Musical Flyback RevB.2.kicad_pro` in KiCad 9. RevB with J1 changed to a Phoenix Contact header, so the transformer plug can be bought at DigiKey |
+| [Musical Flyback RevB Round](Musical%20Flyback/Musical%20Flyback%20RevB%20Round) | RevB, kept as it was (Kefa 7.62 mm J1, plug only at LCSC) |
 | [Musical Flyback RevA](Musical%20Flyback/Musical%20Flyback%20RevA) | First attempt, superseded. Known wiring mistakes, don't build |
 | [web-synth](web-synth) | Browser synth for the AKAI MPK mini, used to play the flyback (moved from Claude-Music-Keyboard) |
+| [mechanical/heatsink](mechanical/heatsink) | Heatsink STEP files, FET losses, thermal model and fit check ([results](mechanical/heatsink/README.md)) |
 | [simulation](simulation) | ngspice scripts, models, plots and results ([how to run them](simulation/README.md)) |
 | [docs](docs) | Schematic PDF and the images on this page |
 | [AGENTS.md](AGENTS.md) | Full engineering record: every decision, issue, fix and open check |

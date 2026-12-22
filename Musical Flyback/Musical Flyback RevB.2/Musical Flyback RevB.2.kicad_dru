@@ -1,0 +1,15 @@
+(version 1)
+(rule "Planes 2 mm from every board edge"
+	(condition "A.Type == 'Zone'")
+	(constraint edge_clearance (min 2mm)))
+(rule "IPC-2221B A6 31-50 V: high side (VB, HO, Q1 gate) to anything but VS, exposed"
+	(condition "(((A.NetName == '/HB_VB' || A.NetName == 'Net-(U1-HO)' || A.NetName == 'Net-(Q1-Pad1)') && !(B.NetName == '/HB_VB' || B.NetName == 'Net-(U1-HO)' || B.NetName == 'Net-(Q1-Pad1)' || B.NetName == '/HB_VS')) || ((B.NetName == '/HB_VB' || B.NetName == 'Net-(U1-HO)' || B.NetName == 'Net-(Q1-Pad1)') && !(A.NetName == '/HB_VB' || A.NetName == 'Net-(U1-HO)' || A.NetName == 'Net-(Q1-Pad1)' || A.NetName == '/HB_VS'))) && (A.Type == 'Pad' || B.Type == 'Pad' || A.Type == 'Via' || B.Type == 'Via') && B.NetName != '' && A.NetName != ''")
+	(constraint clearance (min 0.4mm)))
+(rule "IPC-2221B A6 16-30 V: 24 V nets to low-voltage nets, exposed"
+	(condition "(((A.NetName == '+24V' || A.NetName == '24Vbus' || A.NetName == '/HB_VS' || A.NetName == '/PRI_RET' || A.NetName == 'Net-(C9-Pad2)' || A.NetName == 'Net-(C10-Pad1)' || A.NetName == '/Switch Node' || A.NetName == 'Net-(D4-A)' || A.NetName == 'U4 IN-' || A.NetName == '/LOOP_FB' || A.NetName == '/LOOP_INN' || A.NetName == '/N_CC' || A.NetName == '/AUD') && !(B.NetName == '+24V' || B.NetName == '24Vbus' || B.NetName == '/HB_VS' || B.NetName == '/PRI_RET' || B.NetName == 'Net-(C9-Pad2)' || B.NetName == 'Net-(C10-Pad1)' || B.NetName == '/Switch Node' || B.NetName == 'Net-(D4-A)' || B.NetName == 'U4 IN-' || B.NetName == '/LOOP_FB' || B.NetName == '/LOOP_INN' || B.NetName == '/N_CC' || B.NetName == '/AUD') && !(B.NetName == '/HB_VB' || B.NetName == 'Net-(U1-HO)' || B.NetName == 'Net-(Q1-Pad1)')) || ((B.NetName == '+24V' || B.NetName == '24Vbus' || B.NetName == '/HB_VS' || B.NetName == '/PRI_RET' || B.NetName == 'Net-(C9-Pad2)' || B.NetName == 'Net-(C10-Pad1)' || B.NetName == '/Switch Node' || B.NetName == 'Net-(D4-A)' || B.NetName == 'U4 IN-' || B.NetName == '/LOOP_FB' || B.NetName == '/LOOP_INN' || B.NetName == '/N_CC' || B.NetName == '/AUD') && !(A.NetName == '+24V' || A.NetName == '24Vbus' || A.NetName == '/HB_VS' || A.NetName == '/PRI_RET' || A.NetName == 'Net-(C9-Pad2)' || A.NetName == 'Net-(C10-Pad1)' || A.NetName == '/Switch Node' || A.NetName == 'Net-(D4-A)' || A.NetName == 'U4 IN-' || A.NetName == '/LOOP_FB' || A.NetName == '/LOOP_INN' || A.NetName == '/N_CC' || A.NetName == '/AUD') && !(A.NetName == '/HB_VB' || A.NetName == 'Net-(U1-HO)' || A.NetName == 'Net-(Q1-Pad1)'))) && (A.Type == 'Pad' || B.Type == 'Pad' || A.Type == 'Via' || B.Type == 'Via') && B.NetName != '' && A.NetName != ''")
+	(constraint clearance (min 0.25mm)))
+
+# Power planes keep the same gap from the M4 hole rings as C20/C22 do (2.35 mm, user 2026-12-21). GND pours are not power planes.
+(rule "power planes offset from M4 holes"
+   (constraint clearance (min 2.35mm))
+   (condition "A.Type == 'Zone' && A.NetName != 'GND' && B.Type == 'Pad' && B.memberOfFootprint('H*')"))

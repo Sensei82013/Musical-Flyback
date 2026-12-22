@@ -39,6 +39,8 @@ Q3_METAL = (-15.96, 16.96, -0.31, 27.04)     # TO-220 metal back, x0 y0 x1 y1
 # VR1-VR3 (Bourns 3296W) pins reach 4.4 mm below the PCB: 2 mm deep relief slot under the row
 TRIM_SLOT = dict(x0=-19.1, x1=19.0, y=-29.5, w=4.0, depth=2.0)
 FAN_HOLES = [(35.36, 0.0), (0.0, 35.36), (-35.36, 0.0), (0.0, -35.36)]  # 60 mm fan (50 mm square) turned 45 deg, clear of the M4 bosses
+# Same Sky CFM-6015V-254-362: Ø4.3 frame holes for M4 machine screws -> M4 tap drill, blind from below
+FAN_DRILL, FAN_DEPTH, FAN_BOSS_D = 3.3, 10.0, 8.0
 
 
 def box(x0, y0, z0, x1, y1, z1):
@@ -137,7 +139,7 @@ def finish(body, depth, fan=False):
     z_bot = body.BoundBox.ZMin if depth == 0 else -BASE - depth
     bosses = [cyl(x, y, z_bot, -BASE + 0.01, BOSS_D) for (x, y) in list(FET_HOLES.values()) + M4_HOLES]
     if fan:
-        bosses += [cyl(x, y, z_bot, -BASE + 0.01, 7.0) for (x, y) in FAN_HOLES]
+        bosses += [cyl(x, y, z_bot, -BASE + 0.01, FAN_BOSS_D) for (x, y) in FAN_HOLES]
     if depth > 0:
         for b in bosses:                  # one at a time: overlapping tools in one compound break the fuse
             body = body.fuse(b)
@@ -145,7 +147,7 @@ def finish(body, depth, fan=False):
     holes = [cyl(x, y, z_hole, 2, 2.5) for (x, y) in FET_HOLES.values()]      # M3 tap drill
     holes += [cyl(x, y, z_hole, 2, 3.3) for (x, y) in M4_HOLES]                 # M4 tap drill
     if fan:
-        holes += [cyl(x, y, z_bot - 1, z_bot + 8, 2.5) for (x, y) in FAN_HOLES]    # M3, 8 mm blind from below
+        holes += [cyl(x, y, z_bot - 1, z_bot + FAN_DEPTH, FAN_DRILL) for (x, y) in FAN_HOLES]    # M4, 10 mm blind from below
     t = TRIM_SLOT
     r = t["w"] / 2
     slot = box(t["x0"] + r, t["y"] - r, -t["depth"], t["x1"] - r, t["y"] + r, 1.0)

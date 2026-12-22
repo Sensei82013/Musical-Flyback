@@ -3,6 +3,7 @@
     set HS_BOARD=<board.step from kicad-cli, --user-origin 150x100mm>
     set HS_VARIANT=C-radial            (default)
     set HS_INSULATOR=0.635             (mm, alumina; 0.23 for Sil-Pad 900S)
+    set HS_FAN=step/FAN-CFM-6015V-254-362.step   (optional: adds the fan under the fins)
     "C:/Program Files/FreeCAD 0.21/bin/FreeCADCmd.exe" fit_check.py
 
 kicad-cli's STEP has KiCad's x east and y NORTH (it flips KiCad's y), the PCB's bottom face at
@@ -46,6 +47,18 @@ if pcb:
 
 f = doc.addObject("Part::Feature", "Heatsink_%s" % variant.replace("-", "_"))
 f.Shape = hs
+
+# optional fan (HS_FAN = its STEP, intake at z 0, exhaust at z 15): under the fin tips, blowing up,
+# turned 45 deg so its holes sit on the heatsink's fan bosses
+fan_step = os.environ.get("HS_FAN")
+if fan_step:
+    import math
+    fs = Part.read(fan_step)
+    fs.rotate(App.Vector(0, 0, 0), App.Vector(0, 0, 1), 45)
+    fs.translate(App.Vector(0, 0, hs.BoundBox.ZMin - fs.BoundBox.ZMax))
+    print("fan %s: overlap with heatsink %.4f mm3, top at z %.2f" % (os.path.basename(fan_step), hs.common(fs).Volume, fs.BoundBox.ZMax))
+    ff = doc.addObject("Part::Feature", "Fan")
+    ff.Shape = fs
 out = os.path.join(HERE, "step", "assembly-%s.step" % variant)
 Import.export([o for o in doc.Objects if o.TypeId == "Part::Feature" or o.TypeId == "App::Part"], out)
 print("wrote", out)

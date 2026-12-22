@@ -6,17 +6,17 @@ A machined aluminium disk, Ø95 mm like the board, under the PCB. Q1, Q2 (TO-247
 
 ## Results in short
 
-![Board and the recommended heatsink](results/assembly-H-skirt-fan.png)
+![Board, the recommended heatsink and the fan](results/assembly-H-skirt-fan.png)
 
 ![Q3 junction temperature, every variant and cooling case](results/compare.png)
 
 1. **Q3 sets the heatsink, not the bridge.** Q3 is a linear pass element: it drops 24 V − 24Vbus at the full bus current. With the bus idling at 12 V that is ~10 W with the simulated load and ~33 W if the bridge ever draws J6's 5 A. Q1 and Q2 together add 0.3–6 W.
-2. **Recommended: H-skirt-fan** (`step/HS-H-skirt-fan.step`, 299 g). It is G-straight-fan with a smooth curved wall on the east and west arcs instead of a staircase of short fin ends; the north and south slot ends stay open, because that is where the fan's air leaves. The outer slots stop short of the rim with full-round ends (the 5 mm cutter's own path), which leaves the wall 2.5 mm thick, like a fin. It models within 1 °C of G in every case. Straight fins came out best in every case, they are the easiest to machine (one straight slot per fin), and G adds four M3 bosses for an optional 60 mm fan. The radial and pin designs are 2–10 °C worse, because Q3 sits over the radial design's open centre, and the pins have less fin area.
+2. **Recommended: H-skirt-fan** (`step/HS-H-skirt-fan.step`, 299 g). It is G-straight-fan with a smooth curved wall on the east and west arcs instead of a staircase of short fin ends; the north and south slot ends stay open, because that is where the fan's air leaves. The outer slots stop short of the rim with full-round ends (the 5 mm cutter's own path), which leaves the wall 2.5 mm thick, like a fin. It models within 1 °C of G in every case. Straight fins came out best in every case, they are the easiest to machine (one straight slot per fin), and G adds four bosses for an optional 60 mm fan. The radial and pin designs are 2–10 °C worse, because Q3 sits over the radial design's open centre, and the pins have less fin area.
 3. **Without a fan,** H holds the simulated load comfortably: 10–14 W into the heatsink, sink 64–72 °C, Q3 junction 84–92 °C (alumina insulators, 30 °C room). It stays under a 125 °C junction up to about **21 W into the heatsink** (Q3 17.5 W): a bridge load down to ~8 Ω, 1.5 A average from the adapter, about twice the simulated load.
 4. **With the fan** the same 125 °C limit is reached at about **35 W** (bridge load ~4.8 Ω, 2.5 A average), close to J6's 5 A limit (4.4 Ω). At the board's absolute limit (J6's 5 A, 39 W) the sink stays at 70 °C, but **Q3's junction still reaches ~132 °C**: 33 W through Q3's own 1.1 °C/W junction-to-case plus the insulator is ~66 °C that no heatsink can remove. If the real transformer pulls that much, Q3's package or the modulator has to change (see [What would fix the 39 W case](#what-would-fix-the-39-w-case)).
 5. **Use alumina (or AlN) insulators with grease, not Sil-Pad 900S.** Bergquist rates the 900S at 2.9 °C/W on a TO-220 at 50 psi: that alone adds 20 °C to Q3 at the simulated load (104 °C instead of 84 °C) and 66 °C at the limit.
 6. **Fins down or standing vertical makes little difference** for straight fins (≤ 4 °C). The fins-down number depends on the least certain input of the model (sensitivity below).
-7. **Fan:** a quiet 24 V 60 × 60 × 15 mm fan, soldered to TP2 (+24V) and TP4 (GND). See [Fan](#fan).
+7. **Fan (chosen): Same Sky CFM-6015V-254-362**, 24 V 60 × 60 × 15 mm, on four M4 screws under the fins, soldered to TP2 (+24V) and TP4 (GND). See [Fan](#fan).
 8. **Ordering:** at JLC CNC, order it with **no threads** and tap the holes yourself (they are already drilled to tap size). Skip the anodising if you fit the fan. An off-the-shelf Ø95 LED heatsink you drill yourself is the cheaper route. See [Ordering and cost](#ordering-and-cost).
 
 
@@ -26,11 +26,13 @@ A machined aluminium disk, Ø95 mm like the board, under the PCB. Q1, Q2 (TO-247
 |---|---|
 | `step/HS-*.step` | The seven heatsinks, one solid each, in the frame below |
 | `step/HS-*.stl` | Meshes of the same (git-ignored, rebuilt by `heatsink_cad.py`) |
-| `step/assembly-H-skirt-fan.step` | Board, all its 3D models and the recommended heatsink, as they fit together |
+| `step/assembly-H-skirt-fan.step` | Board, all its 3D models, the recommended heatsink and the fan, as they fit together |
+| `step/FAN-CFM-6015V-254-362.step` | Simplified fan model drawn from the datasheet (`fan_cad.py`) |
 | `heatsink_cad.py` | FreeCAD script that draws all variants: every size is a named constant at the top |
 | `fet_losses.py` | Loss model for Q1, Q2 and Q3 (prints the loss table) |
 | `step_slices.py` | Slices **any** heatsink STEP into outlines for the thermal model |
 | `thermal_model.py` | 3D voxel conduction + convection + radiation solver, `--validate` runs its self-checks |
+| `fan_cad.py` | FreeCAD script for the simplified fan STEP |
 | `fit_check.py` | Puts a heatsink under the board's own STEP and reports overlaps and clearances |
 | `sensitivity.py` | Cooling-coefficient sensitivity and the largest load each cooling case can take |
 | `make_report.py` | Preview renders, the tables in this file, and `results/compare.png` |
@@ -83,9 +85,9 @@ Common to every variant:
 | B-straight | 25 parallel fins, 2.5 mm thick, 5 mm slots, running north–south | slitting saw or Ø5 end mill, one straight pass per slot |
 | C-radial | 30 wedge fins round a Ø60 open plenum: constant 5 mm radial slots, so fins thicken from 1.3 to 5 mm toward the rim | Ø5 end mill, one straight radial pass per slot, plus the plenum pocket |
 | D-pins | 4 × 4 mm square pins on a 9 mm grid (5 mm slots both ways) | two sets of straight slots at 90° |
-| E-radial-fan | C plus four M3 bosses for a 60 mm fan (50 mm hole square, turned 45°) | as C |
+| E-radial-fan | C plus four Ø8 bosses for a 60 mm fan (50 mm hole square, turned 45°) | as C |
 | F-radial-deep | C with 34 mm fins | as C, long-reach tool |
-| G-straight-fan | B plus four M3 bosses for a 60 mm fan (50 mm hole square, turned 45°), Ø2.5 blind 8 mm from below | as B |
+| G-straight-fan | B plus four Ø8 bosses for a 60 mm fan (50 mm hole square, turned 45°), Ø3.3 (M4 tap drill) blind 10 mm from below | as B |
 | **H-skirt-fan** (recommended) | G with a smooth 2.5 mm wall on the east and west arcs: slots within ±30 mm of the axis run through, the outer two each side stop with full-round ends tangent to the wall | as B, the outer slots as closed pockets with the Ø5 cutter |
 
 Previews: `results/preview-<variant>.png`.
@@ -108,16 +110,22 @@ Hardware per board: 3 × M3 screw ≈ 16 mm (PCB 1.6 + FET 5.0 + insulator 0.6 +
 
 ## Fan
 
+**Chosen: Same Sky CFM-6015V-254-362** (picked for availability: Same Sky listed 7,265 in stock at $9.24 on 2026-12-21).
+
 | | |
 |---|---|
-| Size | **60 × 60 × 15 mm, 24 V.** Its corners (85 mm across) stay inside the Ø95 disk; 70 mm and larger fans stick out |
-| Mounting | four bosses under the fins on a 50 mm square turned 45°, Ø2.5 blind 8 mm: tap M3, fix the fan with M3 × 20 screws (15 mm frame + 5 mm thread) |
-| Direction | blowing **up into the fins** (on most axial fans the air leaves on the side with the frame struts and label: that side faces the heatsink). The air leaves through the open north and south slot ends. Leave 10–15 mm free under the fan for intake |
-| Power | red to **TP2** (+24V, north edge near J6; TP17 is the same net), black to **TP4** (GND, beside Q2; or TP14). Solder to the test-point loop and tie the leads down: the loops are small SMD parts. The fan runs whenever the board has power, on the +24V side of Q3, so the audio doesn't touch it |
+| Ratings | 24 V (8–27.6 V), 98 mA max, 2.36 W, 5,400 rpm, 30.4 CFM, 0.22 inH₂O, 36.2 dBA [datasheet] |
+| Size | 60 ± 0.5 × 60 ± 0.5 × 15 (+0.5/−0) mm, 35.5 g. Its corners (85 mm across) stay inside the Ø95 disk |
+| Mounting | 8 × Ø4.3 holes on a 50 ± 0.3 mm square; Same Sky specifies **M4 pan-head machine screws, 3–4 kgf·cm** (or M5 self-tapping). The heatsink has four Ø8 bosses on the same square turned 45°, drilled Ø3.3 blind 10 mm: tap M4, 8 mm deep. Screws: **4 × M4 × 20 pan head** (15 mm frame + 5 mm of thread), no more than finger-tight plus a quarter turn: the frame is plastic |
+| Direction | blowing **up into the fins**: the frame carries moulded arrows for airflow and rotation; the airflow arrow points at the heatsink. The air leaves through the open north and south slot ends. Leave 10–15 mm free under the fan for intake (feet or a stand) |
+| Wires | 290 ± 10 mm, UL1007 26 AWG, **red +Vin, black −Vin** (this part number has no signal wires) |
+| Power | red to **TP2** (+24V, north edge near J6; TP17 is the same net), black to **TP4** (GND, beside Q2; or TP14). Run the leads up round the rim (290 mm is plenty), solder to the test-point loops and tie them down, because the loops are small SMD parts. The fan runs whenever the board has power, on the +24V side of Q3, so the audio doesn't touch it. 98 mA is ~2 % of J6's rating |
 
-Recommended fan: **Mechatronics G6015L24B-RHR** (24 V, ball bearing, 14 CFM, 26 dBA, about $8). Its maker lists the same fan family (G6015L24) at 0.07 A, 3,400 rpm. This is a speaker, so the quiet low-speed fan is the right one. 14 CFM through the ~1,800 mm² of open slot ends is a few m/s free-blowing and roughly the 1 m/s the model assumed once the fins' back-pressure is counted [estimated]. Check stock at DigiKey or Mouser by part number: I found it listed on Octopart, not on a DigiKey page.
+It moves about twice the air the model assumed (~1 m/s through the slots, 14 CFM class), so it should cool at least as well as the fan rows in the tables [estimated: no fan curve was run against the fin pressure drop]. It is not quiet: 36 dBA at 1 m is audible in a quiet room between songs.
 
-In-stock fallback: **Same Sky CFM-6015V-254-362** (24 V, 98 mA, 30.4 CFM, 36.2 dBA, DigiKey). Louder, and it moves twice the air, so it cools better than modelled. I found no quiet 24 V 60 × 15 mm fan at LCSC (its 24 V 60 mm Sunon is 38 mm deep and 56 dBA).
+CAD: `step/FAN-CFM-6015V-254-362.step` is a simplified model drawn from the datasheet's drawing (frame, holes, flanges, hub, blades, struts; flange thickness and bore approximate). Same Sky's own STEP is on the product page under *3D Model*, after you tick their CAD Model Terms; download it yourself to replace mine (put it in the same frame: intake at z = 0, exhaust at z = 15) and rerun `fit_check.py` with `HS_FAN`.
+
+Alternative if the noise bothers you: Mechatronics G6015L24B-RHR (14 CFM, 26 dBA, 0.07 A), same size and mounting, about the air the model assumed.
 
 ## Ordering and cost
 
@@ -126,7 +134,7 @@ In-stock fallback: **Same Sky CFM-6015V-254-362** (24 V, 98 mA, 30.4 CFM, 36.2 d
 Upload `step/HS-H-skirt-fan.step` to JLC's CNC quote and choose:
 
 - **Material:** aluminium 6061-T6.
-- **Threads: none.** Every hole is already drilled at tap size: Ø2.5 for M3 (3 FET holes, 4 fan holes) and Ø3.3 for M4 (4 standoff holes). Threads are an extra charge and need a drawing; tapping 11 holes in aluminium by hand takes half an hour (below).
+- **Threads: none.** Every hole is already drilled at tap size: Ø2.5 for M3 (3 FET holes) and Ø3.3 for M4 (4 standoff holes, 4 fan holes). Threads are an extra charge and need a drawing; tapping 11 holes in aluminium by hand takes half an hour (below).
 - **Tolerance:** standard (ISO 2768-m). Nothing here needs better. The top face only has to be flat and free of burrs where the FETs sit.
 - **Finish:** **as machined if you fit the fan.** Bare aluminium radiates little (ε ≈ 0.08 against 0.85 for black anodise), but with the fan that only moves Q3 by 0.3 °C at the typical load and 1.4 °C at the limit (model run `results/HS-H-skirt-fan-bare.json`). **Without a fan it costs 7 °C on Q3 at the typical load and 20 °C at the limit:** then anodise black, or spray the fins (not the top face) with matte black high-temperature paint, which radiates about as well [ε ≈ 0.9, typical for matte black paint, not measured].
 
@@ -146,7 +154,7 @@ I did not upload the part, so I have no price. What drives it: the fin slots are
 |---|---|---|---|
 | 3 × FET (top face) | Ø2.5, blind 14 mm | M3 × 0.5 | 10 mm |
 | 4 × standoff, H1–H4 (top face) | Ø3.3, blind 14 mm | M4 × 0.7 | 10 mm |
-| 4 × fan (underside, on the bosses) | Ø2.5, blind 8 mm | M3 × 0.5 | 6 mm |
+| 4 × fan (underside, on the bosses) | Ø3.3, blind 10 mm | M4 × 0.7 | 8 mm |
 
 Use a taper or spiral-point tap first and a bottoming tap to finish the blind holes, in a tap wrench, with cutting fluid (tapping fluid, or WD-40 on aluminium). Keep the tap square: start it in a drill press chuck turned by hand, or through a guide block. Back off half a turn every turn or two to break the chip, and blow the chips out before the last pass. Then deburr the top face round each hole: a raised burr lifts the insulator and the FET off the disk.
 

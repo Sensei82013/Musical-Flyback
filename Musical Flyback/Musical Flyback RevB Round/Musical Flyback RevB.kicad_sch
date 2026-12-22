@@ -14348,7 +14348,7 @@
 				)
 			)
 		)
-		(property "Value" "TL072CDT"
+		(property "Value" "OPA2171AIDR"
 			(at 283.464 115.824 0)
 			(effects
 				(font
@@ -14366,7 +14366,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC" "C6961"
+		(property "LCSC" "C40904"
 			(at 283.21 130.81 0)
 			(effects
 				(font

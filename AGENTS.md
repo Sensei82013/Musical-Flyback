@@ -155,7 +155,7 @@ Frequency formula: f_osc = 1 / (CT·(0.7·RT + 3·RD)). Current RT range 27–37
 | J1 (primary) | A1 = switch node, **A2 = GND** |
 
 ### 5.4 Audio modulation
-- **Closed-loop modulator since 2026-12-17 (fixes Issue 6).** U4 TL072 (SOIC), powered +24 V/GND, C16 100 nF bypass.
+- **Closed-loop modulator since 2026-12-17 (fixes Issue 6).** U4 OPA2171AIDR (SOIC-8, rail-to-rail output; TL072CDT until 2026-12-21), powered +24 V/GND, C16 100 nF bypass.
   - `MOD_BIAS` ≈ 13.4 V: R12 1k from +15V, R13 10k to GND, C27 10 µF. VR2 pin 1 (bottom) goes to `MOD_BIAS`, not GND, so the volume wiper (`WIPER`) idles at MOD_BIAS and carries the audio on top.
   - **U4B, gain ×11 for audio, ×1 for DC:** pin 5 = `WIPER`, pin 6 = `U4B_FB`, pin 7 = `AUD`. R10 100k AUD→U4B_FB, R21 10k U4B_FB→`N_RG`, C28 10 µF N_RG→GND.
   - **U4A, integrator / error amp:** pin 3 (+) = `LOOP_FB` = (24Vbus + 15V)/2 through R23 20k (from 24Vbus) and R24 20k (from +15V), with C30 10 nF + R26 4k7 to GND. Pin 2 (−) = `LOOP_INN`, fed by R22 10k from AUD, with C29 10 nF + R25 4k7 to pin 1. The feedback goes to + because Q3 inverts.
@@ -457,7 +457,7 @@ In the 2026-04-26 netlist, J2 pins 1 and 2 and C21.2 were all on GND, and J2 pin
 | C13 | 220u 25V | C_Elec_6.3x7.7 | +15V output bulk |
 | C14 | 1n 50V | C 0603 (was 0201) | SG3525 CT (pin 5) |
 | C15 | 100n 50V (was 25V) | C 0603 (was 0201) | +15V bypass |
-| C16 | 100n 50V | C 0603 (was 0201) | +24V bypass (TL072 U4) |
+| C16 | 100n 50V | C 0603 (was 0201) | +24V bypass (U4) |
 | C17 | 100n 50V (was 25V) | C 0603 (was 0201) | SG3525 VREF bypass (pin 16) |
 | C18 | 100n 50V (was 25V) | C 0603 (was 0201) | +15V bypass (SG3525) |
 | C19 | 100n 50V (was 25V) | C 0603 (was 0201) | +15V bypass (SG3525) |
@@ -510,7 +510,7 @@ In the 2026-04-26 netlist, J2 pins 1 and 2 and C21.2 were all on GND, and J2 pin
 | U1 | IR2104STRPBF (LCSC C2960; IR2104 DIP on RevB) | SOIC-8_3.9x4.9mm_P1.27mm (round board) | Half-bridge gate driver |
 | U2 | LM2596S-ADJ | TO-263-5_TabPin3 | LM2596 buck 24V → 15V |
 | U3 | LM393DR2G (LCSC C7955; LM393P DIP on RevB) | SOIC-8_3.9x4.9mm_P1.27mm (round board) | LM393 comparator (noise gate) |
-| U4 | TL072CDT (LCSC C6961; TL072CP DIP on RevB) | SOIC-8_3.9x4.9mm_P1.27mm (round board) | A: modulator loop error amp → Q3 gate; B: audio gain ×11 (2026-12-17) |
+| U4 | **OPA2171AIDR** (LCSC C40904, Extended, since 2026-12-21; was TL072CDT C6961; TL072CP DIP on RevB) | SOIC-8_3.9x4.9mm_P1.27mm (round board) | A: modulator loop error amp → Q3 gate; B: audio gain ×11 (2026-12-17) |
 | U5 | SG3525AP013TR (LCSC C68323; SG3525ANG DIP on RevB) | SOIC-16_3.9x9.9mm_P1.27mm (round board) | SG3525 oscillator / PWM |
 | VR1 | 3296W1103LF | Potentiometer_Bourns_3296W_Vertical | Noise-gate threshold (wiper → U3.2) |
 | VR2 | 3296W1103LF | Potentiometer_Bourns_3296W_Vertical | Volume (top via R8, bottom = MOD_BIAS, wiper → U4 pin 5) |
@@ -533,7 +533,7 @@ In the 2026-04-26 netlist, J2 pins 1 and 2 and C21.2 were all on GND, and J2 pin
 **Rule: keep this section current.** Every agent adds a dated line to the *Work log* below whenever it changes the KiCad files or learns something that changes the plan, and updates Section 6 (mark an issue FIXED with the date) in the same turn. KiCad how-to lessons go in `Projects/KiCad/` instead.
 
 ### Ordering status (round board, 2026-12-13)
-- **Ordered by the user:** J2 audio jack (Same Sky SJ3-35053A, not at JLC) and Q1–Q3. **Q1/Q2/Q3 are hand-soldered by the user**: leave them out of the JLC assembly (DNP in the JLC BOM/CPL), keep them on the board and in the schematic.
+- **Nothing purchased yet (user, 2026-12-21: "I haven't purchased anything yet"; an earlier note here said J2 and Q1–Q3 were ordered: wrong).** J2 (Same Sky SJ3-35053A) is not at JLC: buy from DigiKey/Mouser. **Q1/Q2/Q3 are hand-soldered by the user**: leave them out of the JLC assembly (DNP in the JLC BOM/CPL), keep them on the board and in the schematic.
 - Everything else goes through JLC assembly with the LCSC numbers on the parts (`Projects/KiCad/projects/Musical Flyback/scripts/jlc_parts_round.py`).
 - **Order package made 2026-12-18 (user: "can we order this please? Compile all the necessary files"):** `Musical Flyback RevB Round/fab/` = Gerber zip, BOM (43 lines, 95 parts), CPL, README with the order options. Rebuild with `scripts/fab_round.py` after any board change. **The order itself is NOT placed yet:** the user signs in to JLC and confirms the total.
 - Stock on 2026-12-18, thin ones: J6 C22457866 (40), L1 C2638600 (85), J1 C441364 (86), C24 C401210 (109). The rest is in the thousands. J6 has no JLC/EasyEDA footprint, so its angle must be checked in JLC's preview.
@@ -572,7 +572,7 @@ A 25 kV flyback driven by a 24 V half-bridge with no current limit can kill, eve
 - KiCad backups `*.before-*` and `*-backups/`, local renders beside the board (`Musical Flyback RevB Round-*.png`, including the older `-power-F/B` and `-routed-F/B` plots), `ECAD folders/` vendor downloads, and `*.kicad_prl`. All git-ignored on purpose.
 
 ### Stereo (user, 2026-12-13): two identical mono boards, one per arc and flyback. IMPLEMENTED 2026-12-13
-Both boards are the same design, built twice (the user ordered 5 of each hand-soldered part, enough for both).
+Both boards are the same design, built twice (plan: 5 of each hand-soldered part, enough for both; nothing bought yet as of 2026-12-21).
 - **JP1 channel select** (3-pad solder jumper, open, next to J2): bridge **1–2 (silk "L") = jack tip / left**, **2–3 (silk "R") = jack ring / right**. Feed each board's own J2 from a stereo Y-splitter.
 - **Mono on both boards** (user wants this option): bridge all three JP1 pads on both boards. This ties the source's L and R outputs together, giving a passive L+R sum; fine at line/phone level, but a few sources dislike it. Alternatively bridge 1–2 on both (both play left), or feed a mono source.
 - **J7 carrier sync** (1×3 header beside U5): pin 1 SYNC_OUT (U5 pin 4, OSC OUTPUT), pin 2 SYNC_IN (U5 pin 3, SYNC, R15 10k pull-down kept), pin 3 GND. Cable: **master J7.1 → slave J7.2, J7.3 ↔ J7.3**; the slave's J7.1 stays open. Set the slave's VR3 a little lower in frequency than the master so the sync pulse leads it [REASONED from SG3525 sync practice, verify on the bench]. Without the cable each board free-runs (fine for a single-board test).
@@ -586,10 +586,10 @@ Use these as the first suspects when a bench test fails. Each says what to look 
 - **C24 (2.2 µF polyester DC block):** loss at real primary current; may need polypropylene. Symptom: C24 warm/hot, drift in arc strength.
 - **C20/C22 ripple current:** Rubycon 50PX is general purpose; bridge ripple via Q3 not calculated. Symptom: bulk caps warm, +24V ripple large.
 - **Modulator loop (2026-12-17 fix):** simulated only with an ASSUMED transformer (5 µH leakage, 50 µH magnetising, 3–10 Ω arc). Q3 is a linear pass element: ≈ 9–12 W at idle-to-mid volume, on the heatsink. Compensation (C29/R25, C30/R26) was matched for flat response from 6 Ω to 1 kΩ loads; a real transformer or arc could still make it ring. The bus also carries ~6 V pp at the carrier (46 kHz): this is the half-bridge's own current draw, not the loop. Symptoms: Q3/heatsink too hot (lower volume or idle bus); 24Vbus oscillating in the audio or 100 kHz range (scope TP3; raise C29/C30 to 22 n); audio clipping (bus hits 2 V or 22 V: lower VR2).
-- **Q3 threshold vs TL072 swing (sweep 2026-12-21):** with |Vgs(th)| ≲ 2.5 V and a TL072 that swings only 3 V short of +24V, Q3 can't be turned down. Symptom: 24Vbus stuck near 24 V or clipped at ~6 V, no or distorted audio. Check: TL072 pin 1 voltage vs +24V; Q3 Vth.
+- **Q3 threshold vs TL072 swing (sweep 2026-12-21):** with |Vgs(th)| ≲ 2.5 V and a TL072 that swings only 3 V short of +24V, Q3 can't be turned down. Symptom: 24Vbus stuck near 24 V or clipped at ~6 V, no or distorted audio. Check: TL072 pin 1 voltage vs +24V; Q3 Vth. **Q3 search 2026-12-21 (`docs/q3-alternatives-2026-12-21.md`):** no JLC P-channel TO-220 guarantees |Vth| ≥ 2.8 V (best: IXYS TrenchP −2.5 V, still fails hot). Fix used: fit only IRF9540NPBFs measured ≥ 3.2 V at 250 µA, or swap U4 to OPA2171AIDR (C40904, same pinout, BOM only). U4 swap checked 2026-12-21: drop-in, same SOIC-8 land pattern, pad nets and JLC footprint/rotation (doc section 5). **Fixed 2026-12-21: U4 is now OPA2171AIDR** (swings to 0.35 V of +24V), so any IRF9540N in the datasheet range works, hot too [SIM]. If the bus still sticks high, check U4 pin 1 vs +24V and that the right op-amp was placed.
 - **Q3 thermal contact:** TO-220 is thinner than TO-247, so Q3's tab may not touch a flat disk. Symptom: Q3 hot while the disk stays cool.
 - **Old modulator (before 2026-12-17):** Q3 sat fully on, no audio. Kept for history only.
-- **D4 clamp current:** if U4's output is driven low, D4 conducts through R18 (100 Ω) and the TL072 current-limits (~40 mA). Symptom: U4 warm, distortion on loud peaks. Fix: R18 → ~1 kΩ.
+- **D4 clamp current:** if U4's output is driven low, D4 conducts through R18 (100 Ω) and U4 current-limits (OPA2171: +25/−35 mA). Symptom: U4 warm, distortion on loud peaks. Fix: R18 → ~1 kΩ.
 - **Noise gate (Issue 8):** since 2026-12-17 the envelope idles at ~0 V and reaches 0.15 / 0.57 / 1.5 / 3.5 V for 0.1 / 0.2 / 0.4 / 0.8 V peak at AUD; release ≈ 220 ms. VR1 still spans 0–15 V, so the useful threshold sits in the first few % of travel, there is no hysteresis, and LM393 section B inputs are open at J3–J5. Symptom: gate chatters, clicks, or never opens.
 - **Soft-start C26 (1 µF):** ramp on every gate opening re-ramps from zero. Symptom: notes start soft / sluggish attack.
 - **SG3525 frequency (Issue 4):** OUTA = f_osc/2; 46 kHz at VR3 ≈ 4.7 kΩ. Symptom: audible whine (too low) or weak arc (off resonance).
@@ -625,6 +625,10 @@ ngspice results, scripts and plots in `simulation/` (`RESULTS.md`, `README.md`).
 - **2026-12-21, `fab/` rebuilt with the rules (user: "fix and rebuild"):** `scripts/fab_round.py` now copies `Musical Flyback RevB.kicad_dru` beside its temp copy (named after the copy) and runs DRC there after the refill, stopping on any error (backup `fab_round.before-dru.py`). DRC on the copy: clean. The new F.Cu/B.Cu gerbers are identical to the real board refilled with the rules; mask, silk, paste, outline, drills, BOM and CPL are unchanged. **Next (user): the heatsink design is coming; re-run the creepage/clearance check with it** (`docs/order-readiness-2026-12-21.md` section 2.3 used a generic flat Ø95 disk).
 
 - **2026-12-21, simulations organised and added to the README (user: "add these sims to the github repo readme as well as the files needed to run them. Keep it organized"):** `simulation/` now has `README.md` (how to run, a table of what each script covers and whether it matches the board, results), `run_all.py` (runs every script, text to `results/<script>.txt`), `requirements.txt`, and outputs in `plots/` and `results/`. `ngs.py` resolves `models.lib` and `plots/` next to itself (scripts run from any folder) and takes `NGSPICE_DLL` for a non-KiCad ngspice. `sim_bridge.py` reads its carrier argument only when run directly. The main README's Simulation section is rewritten with the sweep results and plots, and its buying list now says nylon M3 screws (shoulder washers can't reach the tab). No KiCad file changed.
+
+- **2026-12-21, Q3 alternatives (user: "search for a different Q3"; forked session): no KiCad or `fab/` file changed.** Report `docs/q3-alternatives-2026-12-21.md`, sim `simulation/sim_q3_alt.py` (results `results/q3_alt.md`, plot `plots/q3_alt.png`, added to `run_all.py` and the sim README). All ~88 in-stock P-channel TO-220s at JLC have a −2.0 V (or lower) minimum threshold; IXTP24P085T / IXTP28P065T (−2.5…−4.5 V, ±15 V gate, ~10 pcs, $3.5) still lose control hot with the weakest TL072. Recommended: keep IRF9540NPBF and bench-sort to |Vth| ≥ 3.2 V (sim: bus reaches 1.6 V hot with the weakest TL072), optionally U4 → OPA2171AIDR (sim: corner gone for any Q3; phase margin 58 → 49° at 12 Ω with a macro model, check with TI's model). 
+
+- **2026-12-21, U4 → OPA2171AIDR (user: "look into swapping U4, is the layout doable?" then "Make the swap"): DONE.** Backups `Musical Flyback RevB-backups/*.before-opa2171-20261221.*`; fab-script backups `*.before-opa2171.*` beside them on the PC. Only U4's Value (`TL072CDT` → `OPA2171AIDR`) and LCSC (`C6961` → `C40904`) fields changed, in the schematic and on the board: same SOIC-8 footprint, pad nets match the OPA2171 dual pinout, no placement or routing change. Fab scripts: `jlc_parts_round.py` U4 line; `jlc_footprints.json` / `jlc_rotations.json` got a `C40904` entry (EasyEDA pads identical to C6961, alpha 270). `fab/` rebuilt: only BOM line 42 changed; CPL, README, gerbers and drills identical. Checks on a copy: ERC 0 errors (5 old warnings), DRC 0 errors, 0 unconnected, parity 0 (11 TP lib-footprint warnings + 1 silk, as before). `docs/schematic.pdf`, `docs/images/schematic-full.png` and `-modulator.png` re-rendered (kicad-cli SVG → Edge headless at 3600 / 6000 px wide, the same pipeline as before: only the U4 label changed). README updated. The sims still model U4 as a TL072 except `sim_q3_alt.py` (OPA2171 macro, phase margin 49–51° vs 58–64°; not checked with TI's model). User has not bought anything yet: no Q3 sorting needed now.
 
 1. Fix Issues 1–4 in the schematic (bootstrap, gate polarity, primary DC blocking, SG3525 frequency).
 2. Decide the modulation architecture (Issues 5–6) and simulate it before layout.

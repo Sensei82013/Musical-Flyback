@@ -22,7 +22,7 @@ A plasma arc speaker. A flyback transformer makes an arc of up to 25 kV, and the
 | Input | 24 V DC barrel jack, 3.5 mm audio jack |
 | Carrier | About 46 kHz, adjustable 34 to 66 kHz (SG3525) |
 | Power stage | IR2104 + 2 × IRFP260N half-bridge, series DC-blocking capacitor |
-| Audio path | Closed-loop amplitude modulation of the bridge supply (TL072 + IRF9540N) |
+| Audio path | Closed-loop amplitude modulation of the bridge supply (OPA2171 + IRF9540N) |
 | Noise gate | LM393 comparator stops the carrier when no music is playing |
 | Transformer | HV-Experimental / Resonexus AC flyback: 2400-turn secondary, 40-turn primary, 25 kV AC, 300 W |
 | Stereo | Two identical boards, one per channel, with a carrier sync header |
@@ -48,7 +48,7 @@ Working rules for this build:
 
 ```mermaid
 flowchart LR
-    JACK["3.5 mm audio"] --> VOL["VR2 volume"] --> AMP["TL072<br/>gain + error amp"] --> Q3["Q3 IRF9540N<br/>series modulator"]
+    JACK["3.5 mm audio"] --> VOL["VR2 volume"] --> AMP["OPA2171<br/>gain + error amp"] --> Q3["Q3 IRF9540N<br/>series modulator"]
     DC["24 V DC"] --> Q3 -->|"24Vbus: 12 V idle,<br/>follows the audio"| HB["Q1 / Q2<br/>half-bridge"]
     Q3 -.->|feedback| AMP
     DC --> BUCK["LM2596 buck<br/>15 V"]
@@ -90,7 +90,7 @@ The IR2104 drives Q1 and Q2 with a bootstrapped high side. Each FET has an RC sn
 
 ![Modulator schematic](docs/images/schematic-modulator.png)
 
-Half of the TL072 amplifies the audio 11 times. The other half compares it with the actual bridge voltage and drives Q3 until they match. An earlier open-loop version left Q3 fully on, so almost no audio reached the arc. Simulation caught that before any boards were made.
+Half of the OPA2171 (U4) amplifies the audio 11 times. The other half compares it with the actual bridge voltage and drives Q3 until they match. An earlier open-loop version left Q3 fully on, so almost no audio reached the arc. Simulation caught that before any boards were made.
 
 ### Noise gate
 
@@ -156,7 +156,7 @@ python simulation/run_all.py
 | Bridge supply at idle | 12.1 V |
 | Q3 heat | 9.7–14.5 W at idle, into the heatsink |
 | Gate drive | No overlap between Q1 and Q2, about 340 ns dead time |
-| One failing corner | A Q3 with a low gate threshold (≲ 2.5–2.8 V) **and** a TL072 at its weakest output swing: no audio. Either part alone is fine |
+| One failing corner, fixed | A Q3 with a low gate threshold (≲ 2.5–2.8 V) **and** a TL072 at its weakest output swing gave no audio. U4 is now an OPA2171 (rail-to-rail output), which removes it for any IRF9540N ([details](docs/q3-alternatives-2026-12-21.md)) |
 
 ![Corner sweep of the modulator](simulation/plots/sweep.png)
 

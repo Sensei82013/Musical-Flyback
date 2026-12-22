@@ -2566,7 +2566,7 @@
 				)
 			)
 		)
-		(property "Value" "TL072CDT"
+		(property "Value" "OPA2171AIDR"
 			(at 0 3.4 0)
 			(layer "F.Fab")
 			(uuid "8447caa2-f0cd-445d-a9c4-2ff7ff77db29")
@@ -2601,7 +2601,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C6961"
+		(property "LCSC" "C40904"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)

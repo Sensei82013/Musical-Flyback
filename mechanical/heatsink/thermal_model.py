@@ -41,7 +41,7 @@ from matplotlib.path import Path
 import fet_losses as FL
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-K_AL = 167.0            # W/m K, 6061-T6
+K_AL = float(os.environ.get("HS_K", 167.0))   # W/m K: 6061-T6 167; 5052-H32 138 (sheet metal) (HS_K)
 RHO_CP = 2700 * 896     # J/m3 K
 T_AMB = 30.0            # degC, warm room / inside a case
 H_TOP = 3.0             # W/m2K, under the PCB
@@ -55,7 +55,7 @@ G = 9.81
 DIES = {
     "Q1": dict(rect=(16.33, 8.75, 28.0, 24.65), z=0.0, pkg="TO-247", rth_jc=FL.IRFP260N["rth_jc"]),
     "Q2": dict(rect=(16.33, -24.65, 28.0, -8.75), z=0.0, pkg="TO-247", rth_jc=FL.IRFP260N["rth_jc"]),
-    "Q3": dict(rect=(-9.56, 16.96, -0.31, 27.04), z=0.5, pkg="TO-220", rth_jc=FL.IRF9540N["rth_jc"]),
+    "Q3": dict(rect=(-9.56, 16.96, -0.31, 27.04), z=0.0, pkg="TO-220", rth_jc=FL.IRF9540N["rth_jc"]),
 }
 SCENARIOS = {
     "fins-down": "board horizontal, heatsink underneath, still air (natural convection)",

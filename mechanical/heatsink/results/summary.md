@@ -20,9 +20,21 @@
 | G-straight-fan | 275 g | fins-down | 2.14 K/W | 64 °C | 84 °C | 130 °C | 118 / 116 / 191 °C |
 | G-straight-fan | 275 g | vertical | 2.06 K/W | 64 °C | 84 °C | 127 °C | 114 / 113 / 188 °C |
 | G-straight-fan | 275 g | fan | 0.64 K/W | 41 °C | 61 °C | 70 °C | 58 / 56 / 132 °C |
-| H-skirt-fan | 297 g | fins-down | 2.12 K/W | 64 °C | 83 °C | 129 °C | 117 / 115 / 190 °C |
-| H-skirt-fan | 297 g | vertical | 2.05 K/W | 64 °C | 83 °C | 126 °C | 114 / 112 / 187 °C |
-| H-skirt-fan | 297 g | fan | 0.63 K/W | 41 °C | 61 °C | 70 °C | 58 / 56 / 132 °C |
+| H-skirt-fan | 301 g | fins-down | 2.13 K/W | 64 °C | 83 °C | 129 °C | 117 / 115 / 190 °C |
+| H-skirt-fan | 301 g | vertical | 2.07 K/W | 64 °C | 84 °C | 127 °C | 114 / 113 / 188 °C |
+| H-skirt-fan | 301 g | fan | 0.64 K/W | 41 °C | 61 °C | 70 °C | 58 / 57 / 132 °C |
+| I-short-fan | 196 g | fins-down | 2.93 K/W | 73 °C | 93 °C | 162 °C | 149 / 147 / 223 °C |
+| I-short-fan | 196 g | vertical | 2.78 K/W | 72 °C | 92 °C | 156 °C | 143 / 141 / 216 °C |
+| I-short-fan | 196 g | fan | 1.16 K/W | 47 °C | 66 °C | 91 °C | 78 / 76 / 152 °C |
+| J-mid-fan | 224 g | fins-down | 2.60 K/W | 70 °C | 89 °C | 148 °C | 136 / 134 / 209 °C |
+| J-mid-fan | 224 g | vertical | 2.44 K/W | 68 °C | 88 °C | 142 °C | 129 / 127 / 203 °C |
+| J-mid-fan | 224 g | fan | 0.97 K/W | 45 °C | 64 °C | 83 °C | 71 / 69 / 145 °C |
+| L-wide-fan | 266 g | fins-down | 2.32 K/W | 65 °C | 85 °C | 137 °C | 125 / 123 / 198 °C |
+| L-wide-fan | 266 g | vertical | 2.12 K/W | 63 °C | 83 °C | 129 °C | 116 / 115 / 190 °C |
+| L-wide-fan | 266 g | fan | 0.78 K/W | 43 °C | 62 °C | 76 °C | 64 / 62 / 137 °C |
+| K-plate6 | 113 g | fins-down | 5.66 K/W | 102 °C | 122 °C | 284 °C | 266 / 261 / 342 °C |
+| K-plate6 | 113 g | vertical | 5.52 K/W | 101 °C | 120 °C | 277 °C | 260 / 255 / 336 °C |
+| K-plate6 | 113 g | fan | 2.87 K/W | 68 °C | 87 °C | 166 °C | 148 / 143 / 225 °C |
 
 Q3 junction at the board limit (max_quiet, 39 W, Ta 30 °C) by Q3 insulator:
 
@@ -50,5 +62,17 @@ Q3 junction at the board limit (max_quiet, 39 W, Ta 30 °C) by Q3 insulator:
 | G-straight-fan | vertical | 254 °C | 188 °C | 175 °C |
 | G-straight-fan | fan | 198 °C | 132 °C | 119 °C |
 | H-skirt-fan | fins-down | 256 °C | 190 °C | 177 °C |
-| H-skirt-fan | vertical | 253 °C | 187 °C | 174 °C |
+| H-skirt-fan | vertical | 253 °C | 188 °C | 175 °C |
 | H-skirt-fan | fan | 197 °C | 132 °C | 119 °C |
+| I-short-fan | fins-down | 288 °C | 223 °C | 210 °C |
+| I-short-fan | vertical | 282 °C | 216 °C | 203 °C |
+| I-short-fan | fan | 218 °C | 152 °C | 139 °C |
+| J-mid-fan | fins-down | 275 °C | 209 °C | 196 °C |
+| J-mid-fan | vertical | 268 °C | 203 °C | 190 °C |
+| J-mid-fan | fan | 210 °C | 145 °C | 132 °C |
+| L-wide-fan | fins-down | 264 °C | 198 °C | 185 °C |
+| L-wide-fan | vertical | 255 °C | 190 °C | 177 °C |
+| L-wide-fan | fan | 203 °C | 137 °C | 124 °C |
+| K-plate6 | fins-down | 408 °C | 342 °C | 329 °C |
+| K-plate6 | vertical | 402 °C | 336 °C | 323 °C |
+| K-plate6 | fan | 291 °C | 225 °C | 212 °C |

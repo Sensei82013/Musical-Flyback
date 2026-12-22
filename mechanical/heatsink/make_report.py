@@ -10,7 +10,8 @@ import matplotlib.pyplot as plt
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 RES = os.path.join(HERE, "results")
-VARIANTS = ["A-plate", "B-straight", "C-radial", "D-pins", "E-radial-fan", "F-radial-deep", "G-straight-fan", "H-skirt-fan"]
+VARIANTS = ["A-plate", "B-straight", "C-radial", "D-pins", "E-radial-fan", "F-radial-deep", "G-straight-fan", "H-skirt-fan",
+            "I-short-fan", "J-mid-fan", "L-wide-fan", "K-plate6"]
 CASES = ["typical", "sim_worst", "max_loud", "max_quiet", "max_quiet_26V"]
 SCEN = ["fins-down", "vertical", "fan"]
 
@@ -138,7 +139,7 @@ def chart(res):
     fig.tight_layout(); fig.savefig(os.path.join(RES, "compare.png"), dpi=110); plt.close(fig)
 
 
-def assembly(name="G-straight-fan"):
+def assembly(name="J-mid-fan"):
     path = os.path.join(HERE, "step", "assembly-%s.stl" % name)
     if not os.path.exists(path):
         return

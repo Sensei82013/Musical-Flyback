@@ -28,6 +28,7 @@ Musical Flyback/Musical Flyback RevB.2/Musical Flyback RevB.2-*.png
 
 # Heatsink: meshes and voxel slices are rebuilt by the scripts in mechanical/heatsink/
 mechanical/heatsink/step/*.stl
+mechanical/stand/assembly-stand.stl
 mechanical/heatsink/results/slices/
 mechanical/heatsink/results/run-log*.txt
 mechanical/heatsink/results/sensitivity-log.txt

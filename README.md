@@ -124,7 +124,7 @@ Millimetres from the board centre, seen from the top, x to the right (toward J1)
 
 The Q3 position was read from the board file, not measured. Check it in KiCad before drilling.
 
-**Heatsink design:** [mechanical/heatsink](mechanical/heatsink) has eight STEP designs (plate, straight, radial and pin fins, with and without fan mounts), a FET loss model, a 3D thermal model and a fit check against the board's own STEP. Recommended: `HS-H-skirt-fan.step`, straight fins 22 mm deep with smooth curved walls on the east and west sides and a Same Sky CFM-6015V-254-362 24 V fan on M4 screws under the fins (wired to TP2/TP4). Order it from JLC CNC without threads and tap the holes yourself; the README there has the fan, ordering options and cheaper off-the-shelf alternatives. Without a fan it holds the simulated load (~10 W, Q3 junction ~84 °C in a 30 °C room) and up to about 21 W; with the fan, about 35 W. Q3, the linear pass FET, makes ~85 % of the heat. All estimated: the transformer that sets the real load hasn't been measured.
+**Heatsink design:** [mechanical/heatsink](mechanical/heatsink) has twelve STEP designs (plates, straight, radial and pin fins, with and without fan mounts), a FET loss model, a 3D thermal model and a fit check against the board's own STEP. Recommended: `HS-J-mid-fan.step`, 16 mm straight fins with 7 mm slots and four bosses for an optional Same Sky CFM-6015V-254-362 24 V fan on M4 screws under the fins (wired to TP2/TP4). JLC CNC quoted it at US$73 (6061, black anodised, no threads: tap the holes yourself), against $97 for the deeper 28 mm-fin design it replaced. Without a fan it holds the simulated load (~10 W, Q3 junction ~88 °C in a 30 °C room) and up to about 19 W (1.3 A average from the adapter); with the fan, about 32 W. Buy the fan only if the measured adapter current needs it. Q3, the linear pass FET, makes ~85 % of the heat. All estimated: the transformer that sets the real load hasn't been measured.
 
 ![Q3 junction temperature for each heatsink design](mechanical/heatsink/results/compare.png)
 
@@ -189,7 +189,7 @@ Buying the extra parts, per board:
 | Q3: Infineon IRF9540NPBF | LCSC C2575 or DigiKey |
 | J2: Same Sky SJ3-35053A | DigiKey or Mouser (not at LCSC) |
 | Transformer plug: Phoenix Contact 1757019 (MSTB 2,5/2-ST-5,08, 12 A) | [DigiKey 277-1011-ND](https://www.digikey.com/en/products/detail/phoenix-contact/1757019/260379). Mates with J1, Phoenix 1755736. Trim J1's pins (4 mm long) to about 1.5 mm: the heatsink is 5 mm below |
-| Fan: Same Sky CFM-6015V-254-362 (24 V, 60 × 60 × 15 mm), 4 × M4 × 20 pan-head screws. Red to TP2, black to TP4 | Same Sky, DigiKey, Mouser |
+| Fan, only if the adapter's average current with music playing is above ~1.0–1.3 A ([why](mechanical/heatsink/README.md#cost-down-study-2026-12-22)): Same Sky CFM-6015V-254-362 (24 V, 60 × 60 × 15 mm), 4 × M4 × 20 pan-head screws. Red to TP2, black to TP4 | Same Sky, DigiKey, Mouser |
 | 2 TO-247 and 1 TO-220 insulators (0.635 mm alumina, not Sil-Pad: [why](mechanical/heatsink/README.md#results-in-short)), thermal grease, 3 nylon M3 screws ≈ 16 mm (a shoulder washer under the screw head can't reach the FET tab through the board), 4 nylon M4 standoffs 6 mm | Any supplier |
 
 After mounting the FETs, check with a meter that each tab is open-circuit to the heatsink, and the heatsink open-circuit to ground.
@@ -212,6 +212,7 @@ After mounting the FETs, check with a meter that each tab is open-circuit to the
 | [Musical Flyback RevB Round](Musical%20Flyback/Musical%20Flyback%20RevB%20Round) | RevB, kept as it was (Kefa 7.62 mm J1, plug only at LCSC) |
 | [Musical Flyback RevA](Musical%20Flyback/Musical%20Flyback%20RevA) | First attempt, superseded. Known wiring mistakes, don't build |
 | [web-synth](web-synth) | Browser synth for the AKAI MPK mini, used to play the flyback (moved from Claude-Music-Keyboard) |
+| [mechanical/stand](mechanical/stand) | 3D-printed stand that holds the board and heatsink upright from the H3/H4 mounting holes ([README](mechanical/stand/README.md)) |
 | [mechanical/heatsink](mechanical/heatsink) | Heatsink STEP files, FET losses, thermal model and fit check ([results](mechanical/heatsink/README.md)) |
 | [simulation](simulation) | ngspice scripts, models, plots and results ([how to run them](simulation/README.md)) |
 | [docs](docs) | Schematic PDF and the images on this page |

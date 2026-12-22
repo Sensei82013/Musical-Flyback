@@ -14,9 +14,11 @@ Every variant has:
     from the top of the PCB, through the FET tab (shoulder washer) into the heatsink
   * M4 holes (Ø3.3 tap drill, blind 14 mm, tap by hand) under H1-H4 for M4 nylon standoffs
   * solid bosses (Ø9) under all seven holes, full fin depth, so every thread has > 2xD engagement
-  * a 2 mm deep relief slot under the VR1-VR3 trimmer pins (they reach 4.4 mm below the PCB)
-  * a 0.5 mm land under Q3: the TO-220 is 4.45 mm thick, the TO-247s 5.0 mm, so all three tabs
-    then seat on one insulator thickness
+  * a FLAT top face with only the holes (user, 2026-12-21).  Earlier versions had a 0.5 mm land
+    under Q3 and a relief slot under the VR1-VR3 trimmer pins; both are switched off below
+    (Q3_LAND, TRIM_RELIEF).  Without the land Q3's tab sits 0.55 mm higher than the TO-247s' (TO-220
+    4.45 mm thick vs 5.0): put a 0.55 mm spacer between Q3's plastic top and the PCB, so the tab
+    still clamps onto the disk; the trimmer pins clear the flat face by ~1.2 mm.
 """
 import math, os
 import FreeCAD as App
@@ -36,6 +38,8 @@ HOLE_DEPTH = 14.0  # FET and M4 holes: blind, 14 mm from the top face (tap the t
 FET_HOLES = {"Q1": (31.11, 16.70), "Q2": (31.11, -16.70), "Q3": (-13.16, 22.04)}
 M4_HOLES = [(-26.0, 29.1), (26.0, 29.1), (-26.0, -29.1), (26.0, -29.1)]
 Q3_METAL = (-15.96, 16.96, -0.31, 27.04)     # TO-220 metal back, x0 y0 x1 y1
+Q3_LAND = 0.0                 # mm; 0.5 raised the TO-220 to the TO-247s' plane (off: flat top)
+TRIM_RELIEF = False           # 2 mm slot under the trimmer pins (off: flat top)
 # VR1-VR3 (Bourns 3296W) pins reach 4.4 mm below the PCB: 2 mm deep relief slot under the row
 TRIM_SLOT = dict(x0=-19.1, x1=19.0, y=-29.5, w=4.0, depth=2.0)
 FAN_HOLES = [(35.36, 0.0), (0.0, 35.36), (-35.36, 0.0), (0.0, -35.36)]  # 60 mm fan (50 mm square) turned 45 deg, clear of the M4 bosses
@@ -51,27 +55,35 @@ def cyl(x, y, z0, z1, d):
     return Part.makeCylinder(d / 2, z1 - z0, V(x, y, z0))
 
 
-def base_plate(thick=BASE):
+def base_plate(thick=BASE, chamfer=True):
     disk = cyl(0, 0, -thick, 0, 2 * R)
+    if not chamfer:
+        return disk if Q3_LAND <= 0 else base_plate_land(disk)
     top_edge = [e for e in disk.Edges if abs(e.BoundBox.ZMin) < 1e-6 and e.Curve.__class__.__name__ == "Circle"]
     disk = disk.makeChamfer(0.8, top_edge)
+    return base_plate_land(disk)
+
+
+def base_plate_land(disk):
+    if Q3_LAND <= 0:
+        return disk
     x0, y0, x1, y1 = Q3_METAL
-    land = box(x0 - 0.25, y0 - 0.25, 0, x1 + 0.25, y1 + 0.25, 0.5)
+    land = box(x0 - 0.25, y0 - 0.25, 0, x1 + 0.25, y1 + 0.25, Q3_LAND)
     return disk.fuse(land)
 
 
-def fin_block():
-    return cyl(0, 0, -BASE - FIN, -BASE + 0.01, 2 * R)
+def fin_block(depth=FIN):
+    return cyl(0, 0, -BASE - depth, -BASE + 0.01, 2 * R)
 
 
-def straight_fins(gap=5.0, pitch=7.5):
-    """Parallel plate fins running north-south: slots `gap` wide, fins pitch-gap thick."""
-    blk = fin_block()
+def straight_fins(gap=5.0, pitch=7.5, depth=FIN):
+    """Parallel plate fins running north-south: slots `gap` wide, fins pitch-gap thick, `depth` deep."""
+    blk = fin_block(depth)
     slots = []
     n = int(R / pitch) + 2
     for i in range(-n, n + 1):
         xc = (i + 0.5) * pitch          # symmetric about x = 0: a fin sits on the axis
-        slots.append(box(xc - gap / 2, -R - 1, -BASE - FIN - 1, xc + gap / 2, R + 1, -BASE))
+        slots.append(box(xc - gap / 2, -R - 1, -BASE - depth - 1, xc + gap / 2, R + 1, -BASE))
     return cut_each(blk, slots)
 
 
@@ -134,7 +146,7 @@ def pin_fins(gap=5.0, pitch=9.0):
     return cut_each(blk, slots)
 
 
-def finish(body, depth, fan=False):
+def finish(body, depth, fan=False, through=False):
     """Add the bosses and drill the tapped holes."""
     z_bot = body.BoundBox.ZMin if depth == 0 else -BASE - depth
     bosses = [cyl(x, y, z_bot, -BASE + 0.01, BOSS_D) for (x, y) in list(FET_HOLES.values()) + M4_HOLES]
@@ -143,16 +155,17 @@ def finish(body, depth, fan=False):
     if depth > 0:
         for b in bosses:                  # one at a time: overlapping tools in one compound break the fuse
             body = body.fuse(b)
-    z_hole = max(z_bot - 1, -HOLE_DEPTH)          # blind, or through on the 10 mm plate
+    z_hole = z_bot - 1 if through else max(z_bot - 1, -HOLE_DEPTH)   # blind, or through (G, H, the 10 mm plate)
     holes = [cyl(x, y, z_hole, 2, 2.5) for (x, y) in FET_HOLES.values()]      # M3 tap drill
     holes += [cyl(x, y, z_hole, 2, 3.3) for (x, y) in M4_HOLES]                 # M4 tap drill
     if fan:
-        holes += [cyl(x, y, z_bot - 1, z_bot + FAN_DEPTH, FAN_DRILL) for (x, y) in FAN_HOLES]    # M4, 10 mm blind from below
-    t = TRIM_SLOT
-    r = t["w"] / 2
-    slot = box(t["x0"] + r, t["y"] - r, -t["depth"], t["x1"] - r, t["y"] + r, 1.0)
-    slot = slot.fuse([cyl(t["x0"] + r, t["y"], -t["depth"], 1.0, t["w"]), cyl(t["x1"] - r, t["y"], -t["depth"], 1.0, t["w"])])
-    holes.append(slot)
+        holes += [cyl(x, y, z_bot - 1, 2 if through else z_bot + FAN_DEPTH, FAN_DRILL) for (x, y) in FAN_HOLES]    # M4, 10 mm blind from below
+    if TRIM_RELIEF:
+        t = TRIM_SLOT
+        r = t["w"] / 2
+        slot = box(t["x0"] + r, t["y"] - r, -t["depth"], t["x1"] - r, t["y"] + r, 1.0)
+        slot = slot.fuse([cyl(t["x0"] + r, t["y"], -t["depth"], 1.0, t["w"]), cyl(t["x1"] - r, t["y"], -t["depth"], 1.0, t["w"])])
+        holes.append(slot)
     body = cut_each(body, holes)
     return body.removeSplitter()
 
@@ -169,16 +182,30 @@ def build(name):
         return finish(plate.fuse(pin_fins()), FIN)
     if name == "E-radial-fan":
         return finish(plate.fuse(radial_fins()), FIN, fan=True)
+    # chamfer=False / through=True (square rim, every hole through) were tried on G and H and
+    # dropped (user, 2026-12-21: more expensive to machine); kept as options
     if name == "G-straight-fan":
         return finish(plate.fuse(straight_fins()), FIN, fan=True)
     if name == "H-skirt-fan":
         return finish(plate.fuse(skirted_fins()), FIN, fan=True)
+    # Cost-down candidates (2026-12-21): 7 mm slots on a 10 mm pitch (3 mm fins), plain straight
+    # slots (no skirt pockets), fan bosses kept; and a plain 1/4" plate that a laser/waterjet shop
+    # can cut, with every hole through.
+    if name == "I-short-fan":
+        return finish(plate.fuse(straight_fins(7.0, 10.0, 12.0)), 12.0, fan=True)
+    if name == "J-mid-fan":
+        return finish(plate.fuse(straight_fins(7.0, 10.0, 16.0)), 16.0, fan=True)
+    if name == "L-wide-fan":
+        return finish(plate.fuse(straight_fins(7.0, 10.0, FIN)), FIN, fan=True)
+    if name == "K-plate6":
+        return finish(base_plate(6.0, chamfer=False), 0.0, fan=True)     # JLC sheet metal: 5052, <= 6.0 mm
     if name == "F-radial-deep":
         return finish(plate.fuse(radial_fins(depth=34.0)), 34.0)
     raise ValueError(name)
 
 
-VARIANTS = ["A-plate", "B-straight", "C-radial", "D-pins", "E-radial-fan", "F-radial-deep", "G-straight-fan", "H-skirt-fan"]
+VARIANTS = ["A-plate", "B-straight", "C-radial", "D-pins", "E-radial-fan", "F-radial-deep", "G-straight-fan", "H-skirt-fan",
+            "I-short-fan", "J-mid-fan", "L-wide-fan", "K-plate6"]
 
 if __name__ in ("__main__", "heatsink_cad"):
     import sys

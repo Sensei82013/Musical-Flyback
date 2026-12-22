@@ -170,9 +170,9 @@ Everything JLCPCB needs is in [fab](Musical%20Flyback/Musical%20Flyback%20RevB%2
 
 | File | What it is |
 |---|---|
-| [MusicalFlyback-RevB-gerbers.zip](Musical%20Flyback/Musical%20Flyback%20RevB%20Round/fab/MusicalFlyback-RevB-gerbers.zip) | Gerbers and drill files |
-| [MusicalFlyback-RevB-BOM.csv](Musical%20Flyback/Musical%20Flyback%20RevB%20Round/fab/MusicalFlyback-RevB-BOM.csv) | 95 parts on 43 lines, each with an LCSC number |
-| [MusicalFlyback-RevB-CPL.csv](Musical%20Flyback/Musical%20Flyback%20RevB%20Round/fab/MusicalFlyback-RevB-CPL.csv) | Placement, in JLCPCB's own rotations |
+| [MF-RevB-gerbers.zip](Musical%20Flyback/Musical%20Flyback%20RevB%20Round/fab/MF-RevB-gerbers.zip) | Gerbers and drill files |
+| [MF-RevB-BOM.csv](Musical%20Flyback/Musical%20Flyback%20RevB%20Round/fab/MF-RevB-BOM.csv) | 95 parts on 43 lines, each with an LCSC number |
+| [MF-RevB-CPL.csv](Musical%20Flyback/Musical%20Flyback%20RevB%20Round/fab/MF-RevB-CPL.csv) | Placement, in JLCPCB's own rotations |
 | [README.txt](Musical%20Flyback/Musical%20Flyback%20RevB%20Round/fab/README.txt) | Order settings and what to check in the preview |
 
 **Not fitted by JLCPCB:** Q1 and Q2 (IRFP260N), Q3 (IRF9540N) and J2 (Same Sky SJ3-35053A) are soldered by hand. Each board also needs a KF2EDGK-7.62-2P plug for the transformer.
